@@ -37,6 +37,9 @@ from dotenv import load_dotenv
 import psycopg
 import yaml
 
+from lib.jurisdictions import default_jurisdiction
+from lib.prompt_context import render_jurisdiction_context
+
 PROJECT_ROOT = Path(__file__).parent.parent.parent
 load_dotenv(PROJECT_ROOT / "backend" / ".env")
 
@@ -50,7 +53,8 @@ BATCH_DIR.mkdir(parents=True, exist_ok=True)
 with open(PROJECT_ROOT / "prompts" / "topic_classification.yaml") as f:
     _PROMPTS = yaml.safe_load(f)
 
-SYSTEM_PROMPT = _PROMPTS["classify"]["system"].strip()
+# Findings span jurisdictions; wording follows DEFAULT_JURISDICTION (else NY)
+SYSTEM_PROMPT = render_jurisdiction_context(_PROMPTS["classify"]["system"].strip(), default_jurisdiction("NY"))
 TEMPLATE = _PROMPTS["classify"]["template"].strip()
 
 # Extract valid topic labels from the YAML prompt (single source of truth)

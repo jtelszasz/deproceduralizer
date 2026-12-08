@@ -61,6 +61,15 @@ my_new_prompt:
     [Dynamic content with {variables}]
 ```
 
+## Jurisdiction-Specific Legal Context
+
+Never write one state's law into a prompt that runs for every jurisdiction (e.g. "New York's Article 23-A requires..."). Put the fact in `prompts/jurisdiction_context.yaml` under each jurisdiction and reference it with a placeholder such as `{criminal_records_law}`, `{language_access_context}`, or `{jurisdiction_full_name}`.
+
+- `_default` holds neutral wording for jurisdictions without verified context; don't assert a statute you haven't checked against the official code.
+- Code that loads a prompt must pass it through `render_jurisdiction_context(text, jurisdiction)` from `lib/prompt_context.py` before `str.format()`. Already wired in: the shared pattern searcher (compliance, fines, IBR), fines extraction, research pipeline `format_tier_prompt`, Barrier tournament, topic classification.
+- Worked examples that cite real regulations (e.g. "9 NYCRR 5100.3") can stay; they illustrate a pattern, not the law that applies.
+- `tests/test_prompt_context.py` fails if a placeholder is left unfilled for any jurisdiction.
+
 ## Updating Prompts
 
 When you modify any prompt in `/prompts/`, always update the `updated_at` field to today's date:

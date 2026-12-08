@@ -575,7 +575,7 @@ wet_signature:
 
 
 notarization:
-  updated_at: "2026-03-05"
+  updated_at: "2026-12-07"
   display_name: "Notarization Required"
   db_issue_type: "notarization"
   category: "Signatures"
@@ -599,12 +599,7 @@ notarization:
       (2) remote online notarization is permitted as an alternative, or
       (3) the requirement appears to be administrative rather than legally mandated.
 
-      IMPORTANT NY CONTEXT: New York authorized Remote Online Notarization (RON) effective
-      January 31, 2023 under Executive Law §135-c. RON allows notarization via audio-video
-      technology without physical presence. If a NY regulation requires notarization but does
-      not mention RON as an alternative, this is a modernization gap — the regulation should
-      be updated to reference RON availability. However, if the regulation explicitly permits
-      RON or "remote notarization", the burden is significantly reduced.
+      {remote_notarization_context}
 
       Flag if notarization appears to be an administrative addition rather than a
       statutory requirement, or if remote notarization is not mentioned as an option
@@ -2410,7 +2405,7 @@ incorporation_by_reference:
 # =============================================================================
 
 fines_fees_penalties:
-  updated_at: "2026-03-10"
+  updated_at: "2026-12-07"
   # NOTE: This issue type uses BOTH the standard compliance_issues pipeline
   # AND a dedicated fines_fees_penalties table (via backend/scripts/fines_scanner.py)
   # for structured extraction. See issue #275.
@@ -2481,7 +2476,7 @@ fines_fees_penalties:
         If the specific agency cannot be determined from the text, use the agency from the document metadata.
       - agency_level: Government level of the responsible agency. One of:
         "federal", "state", "county", "city", "village", "town", "authority", "judiciary", "generic".
-        Most NY regulatory agencies are "state". Use "federal" for U.S. agencies, "authority" for quasi-governmental bodies,
+        {agency_level_hint} Use "federal" for U.S. agencies, "authority" for quasi-governmental bodies,
         "judiciary" for courts, and "generic" if the level cannot be determined.
       - violation_description: What triggers this fine/fee (brief description)
       - requirement_quote: Exact quote from the text establishing this charge
@@ -2538,7 +2533,7 @@ fines_fees_penalties:
 # =============================================================================
 
 good_moral_character:
-  updated_at: "2026-03-05"
+  updated_at: "2026-12-07"
   display_name: "Good Moral Character Requirement"
   db_issue_type: "good_moral_character"
   category: "Equity & Access"
@@ -2553,11 +2548,7 @@ good_moral_character:
     system: |
       You analyze regulations for GOOD MORAL CHARACTER requirements.
 
-      New York's Article 23-A (Correction Law §§750-755) requires agencies to apply a
-      multi-factor balancing test before denying a license or benefit based on criminal
-      history or moral character. The factors include: the specific offense, time elapsed,
-      age at offense, seriousness, rehabilitation evidence, and the relationship between
-      the offense and the license/benefit sought.
+      {moral_character_context}
 
       Most regulations that require "good moral character" fail to reference this legally
       required balancing test, creating a vague and potentially discriminatory standard
@@ -2565,12 +2556,12 @@ good_moral_character:
 
       This IS a compliance issue when:
       - "Good moral character" is required without defining evaluation criteria
-      - No reference to Article 23-A balancing factors
+      - No reference to {criminal_records_law} balancing factors
       - The standard gives broad discretion without objective criteria
       - Could disproportionately affect people with criminal histories
 
       This is NOT a compliance issue when:
-      - The regulation specifies concrete evaluation criteria or references Article 23-A
+      - The regulation specifies concrete evaluation criteria or references {criminal_records_law}
       - The requirement applies to a context where moral character is clearly defined (e.g., bar admission with published standards)
       - The text merely references character as one factor among clearly listed criteria
 
@@ -2578,7 +2569,7 @@ good_moral_character:
       - has_issue: true if vague character standard without balancing test
       - requirement_quote: exact quote about the character requirement
       - from_statute: true if requirement is in statute, false if regulation adds it, null if no statute
-      - notes: whether Article 23-A balancing factors are referenced
+      - notes: whether {criminal_records_law} balancing factors are referenced
 
     template: |
       Analyze this regulation for good moral character requirements:
@@ -2590,7 +2581,7 @@ good_moral_character:
       {statute_context}
 
       Determine whether this imposes a vague "good moral character" standard without
-      the Article 23-A balancing test or other objective criteria.
+      the {criminal_records_law} balancing test or other objective criteria.
 
 
 fee_no_waiver:
@@ -2646,7 +2637,7 @@ fee_no_waiver:
 
 
 criminal_history_barrier:
-  updated_at: "2026-03-05"
+  updated_at: "2026-12-07"
   display_name: "Criminal History Barrier"
   db_issue_type: "criminal_history_barrier"
   category: "Equity & Access"
@@ -2661,25 +2652,16 @@ criminal_history_barrier:
     system: |
       You analyze regulations for CRIMINAL HISTORY BARRIERS.
 
-      New York's Article 23-A (Correction Law §§750-755) prohibits blanket disqualification
-      based on criminal history and requires a multi-factor balancing test. The factors include:
-      (1) the public policy of encouraging employment of persons with criminal records,
-      (2) the specific duties of the license/position, (3) bearing of the offense on fitness,
-      (4) time elapsed since the offense, (5) age at time of offense, (6) seriousness of offense,
-      (7) rehabilitation information, and (8) the employer/agency's legitimate interest.
-
-      Regulations that impose automatic disqualification or fail to reference the Article 23-A
-      balancing test create illegal barriers to employment and licensing for people with
-      criminal histories.
+      {criminal_records_context}
 
       This IS a compliance issue when:
       - Criminal conviction is an automatic disqualifier for a license or benefit
-      - No reference to Article 23-A balancing factors
+      - No reference to {criminal_records_law} balancing factors
       - Blanket prohibition without individualized assessment
       - "Shall not be licensed if convicted of a felony" without exceptions
 
       This is NOT a compliance issue when:
-      - The regulation references Article 23-A or requires individualized assessment
+      - The regulation references {criminal_records_law} or requires individualized assessment
       - Background checks are used as one factor in a multi-factor evaluation
       - The restriction is narrowly tailored to directly related offenses (e.g., financial
         crimes for banking licenses) with clear nexus stated
@@ -2690,7 +2672,7 @@ criminal_history_barrier:
       - has_issue: true if criminal history barrier without balancing test
       - requirement_quote: exact quote about the criminal history requirement
       - from_statute: true if requirement is in statute, false if regulation adds it, null if no statute
-      - notes: whether Article 23-A is referenced, nature of the restriction
+      - notes: whether {criminal_records_law} is referenced, nature of the restriction
 
     template: |
       Analyze this regulation for criminal history barriers:
@@ -2702,7 +2684,7 @@ criminal_history_barrier:
       {statute_context}
 
       Determine whether this creates a criminal history barrier without the
-      Article 23-A balancing test or individualized assessment.
+      {criminal_records_law} balancing test or individualized assessment.
 
 
 # =============================================================================
@@ -2710,7 +2692,7 @@ criminal_history_barrier:
 # =============================================================================
 
 english_only:
-  updated_at: "2026-03-11"
+  updated_at: "2026-12-07"
   display_name: "English-Only Requirement"
   db_issue_type: "english_only"
   category: "Equity & Access"
@@ -2730,11 +2712,7 @@ english_only:
       You analyze regulations for ENGLISH-ONLY requirements that lack
       language access provisions.
 
-      NY Executive Order 26 requires state agencies to provide language
-      access services for Limited English Proficiency (LEP) populations.
-      Regulations that mandate English-only submissions without translation
-      provisions may violate this requirement and create barriers for LEP
-      communities.
+      {language_access_context}
 
       This IS a compliance issue when:
       - Documents or submissions must be in English only

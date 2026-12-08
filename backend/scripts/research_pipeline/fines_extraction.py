@@ -29,6 +29,7 @@ from .state_machine import TrackedUnit
 from lib.db import get_db_connection, get_ancestors_batch
 from lib.llm import get_async_anthropic_client
 from lib.jurisdictions import get_title_agency_map, jurisdiction_prefix
+from lib.prompt_context import render_jurisdiction_context
 
 from scripts.compliance_issues.config import _load_issue_config
 from scripts.compliance_issues.models import FinesFeePenaltyAnalysis
@@ -82,8 +83,8 @@ async def run_fines_extraction(
     # Load fines config for prompt
     fines_config = _load_issue_config(FINES_ISSUE_TYPE)
     prompt_config = fines_config.prompt
-    base_system_prompt = prompt_config.get('system', '')
-    template = prompt_config.get('template', '')
+    base_system_prompt = render_jurisdiction_context(prompt_config.get('system', ''), jurisdiction)
+    template = render_jurisdiction_context(prompt_config.get('template', ''), jurisdiction)
 
     # Build title-agency map for metadata
     title_agency_map = get_title_agency_map(jurisdiction)

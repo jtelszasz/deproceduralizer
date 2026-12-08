@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { isValidJurisdiction, type JurisdictionCode } from '@/types/state';
+import { isValidJurisdiction, VALID_JURISDICTIONS, type JurisdictionCode } from '@/types/state';
 import { StateContextBar } from '@/components/layout/StateContextBar';
 import { TagDrawerProvider } from '@/components/tags/useTagDrawer';
 import { TagDrawer } from '@/components/tags/TagDrawer';
@@ -31,8 +31,8 @@ export default async function StateLayout({ children, params }: StateLayoutProps
 }
 
 /**
- * Generate static params for both states
+ * Generate static params for every jurisdiction
  */
 export function generateStaticParams() {
-  return [{ state: 'ny' }, { state: 'nj' }, { state: 'nyc' }];
+  return VALID_JURISDICTIONS.map((state) => ({ state }));
 }

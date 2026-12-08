@@ -222,7 +222,7 @@ export async function RegulationDetailSidebar({
               <div className="px-4 pb-4">
                 <CrossReferenceList
                   crossRefs={crossRefs}
-                  state={state as 'nj' | 'ny'}
+                  state={state}
                   title="Cross-References"
                 />
               </div>
@@ -241,7 +241,7 @@ export async function RegulationDetailSidebar({
               <div className="px-4 pb-4">
                 <IncomingReferenceList
                   crossRefs={incomingRefs}
-                  state={state as 'nj' | 'ny'}
+                  state={state}
                   title="Cited By"
                 />
               </div>

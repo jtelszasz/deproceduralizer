@@ -13,9 +13,10 @@ import { ComplianceIssueContent } from './ItemContent';
 import { DeveloperForm } from './DeveloperForm';
 import { ClearConfirmDialog } from './ClearConfirmDialog';
 import type { DeveloperCardProps } from './types';
+import { DEFAULT_JURISDICTION } from '@/types/state';
 
 export const DeveloperCard = forwardRef<HTMLDivElement, DeveloperCardProps>(
-  ({ item, onUpdated, onCleared, isFocused = false, state = 'ny' }, ref) => {
+  ({ item, onUpdated, onCleared, isFocused = false, state = DEFAULT_JURISDICTION }, ref) => {
     const [isPending, startTransition] = useTransition();
     const [isClearPending, startClearTransition] = useTransition();
     const [error, setError] = useState<string | null>(null);

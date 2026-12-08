@@ -76,6 +76,19 @@ export const regulatoryDocuments = pgTable('regulatory_documents', {
   rcnySection: varchar('rcny_section', { length: 50 }),
   rcnySectionName: text('rcny_section_name'),
 
+  // COMAR (Code of Maryland Regulations) columns
+  // Title > Part (Title 26 only) > Subtitle > Chapter > Regulation (stored as section)
+  comarTitle: varchar('comar_title', { length: 20 }),
+  comarTitleName: text('comar_title_name'),
+  comarPart: varchar('comar_part', { length: 20 }),
+  comarPartName: text('comar_part_name'),
+  comarSubtitle: varchar('comar_subtitle', { length: 20 }),
+  comarSubtitleName: text('comar_subtitle_name'),
+  comarChapter: varchar('comar_chapter', { length: 20 }),
+  comarChapterName: text('comar_chapter_name'),
+  comarSection: varchar('comar_section', { length: 50 }),
+  comarSectionName: text('comar_section_name'),
+
   // Display-optimized fields (populated by backend scripts)
   shortTitle: text('short_title'),
   levelIdentifier: text('level_identifier'),

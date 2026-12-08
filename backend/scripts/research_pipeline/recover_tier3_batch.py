@@ -21,6 +21,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 from lib.batch import BatchManager
+from lib.jurisdictions import default_jurisdiction
 from scripts.research_pipeline.ids import parse_custom_id
 from scripts.research_pipeline.tiers.web_search import extract_web_search_response
 from scripts.research_pipeline.tiers.tier3_runner import _parse_tier3_json_response
@@ -58,7 +59,7 @@ def main():
         description="Recover Tier 3 batch results and import to DB"
     )
     parser.add_argument("--batch-id", required=True, help="Anthropic batch ID")
-    parser.add_argument("--state", default="NY", help="State code (default: NY)")
+    parser.add_argument("--state", default=default_jurisdiction("NY"), help="State code (default: DEFAULT_JURISDICTION from .env, else NY)")
     parser.add_argument("--dry-run", action="store_true", help="Preview without importing")
     args = parser.parse_args()
 

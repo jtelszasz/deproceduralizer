@@ -9,15 +9,18 @@ The `jurisdiction` column appears on most tables and represents a **jurisdiction
 | `NY` | New York State | NYCRR columns (`nycrr_title`, `nycrr_section`, etc.) | NY Consolidated Laws (`nycls_law_id`, `nycls_section`, etc.) |
 | `NJ` | New Jersey | NJAC columns (`njac_title`, `njac_chapter`, etc.) | NJSA columns (`njsa_title`, `njsa_section`, etc.) |
 | `NYC` | New York City | RCNY columns (`rcny_title`, `rcny_chapter`, `rcny_section`) | NYC Charter + Admin Code (`nyc_doc_type`, `nyc_title`, `nyc_section`, etc.) |
+| `MD` | Maryland | COMAR columns (`comar_title`, `comar_subtitle`, `comar_chapter`, `comar_section`, etc.) | None yet |
 
 NYC is a sub-state jurisdiction. Its regulations (RCNY + Health Code) live in `regulatory_documents` with `jurisdiction = 'NYC'`, and its statutes (Charter + Admin Code) live in `statutes` with `jurisdiction = 'NYC'`.
 
 **NYC Health Code** records also use the `rcny_*` columns but with different citation format (`NYC Health Code § X.YY` vs `RCNY § X-YY`). Health Code `source_index` values start at 100,000 to avoid collision with RCNY records (which max around ~7,777). Both share `jurisdiction='NYC', type='regulation'`.
 
+**MD (Maryland)** regulations come from COMAR via `backend/scripts/md_regulations_scraper.py`, scoped to housing and construction (`HOUSING_CONSTRUCTION_SCOPE`). Hierarchy: Title > Part (Title 26 only) > Subtitle > Chapter > Regulation. Regulations are stored at `hierarchy_level = 'section'` in `comar_section` (e.g. `09.12.51.06`, or `29.06.01.11-1` for inserted regulations). COMAR has no subchapter level; `lib.jurisdictions.has_subchapter_part()` tells shared queries to skip those columns.
+
 When adding a new jurisdiction, you must:
-1. Add the code to the `JurisdictionCode` type in `constants.ts` and `VALID_JURISDICTIONS`
-2. Add state-specific columns to `regulatory_documents` and/or `statutes`
-3. Update CHECK constraints on all tables with a `jurisdiction` column (see migrations 0045-0047 for the NYC pattern)
+1. Add the code to the `JurisdictionCode` type in `constants.ts` and `VALID_JURISDICTIONS` (frontend) and to `lib/jurisdictions.py` (backend), plus `get_jurisdiction_config()` in `lib/migration.py`, `HIERARCHY_ORDER` in `backend/config.py`, and `JURISDICTION_LOCATIONS` / `JURISDICTION_METADATA` in `scripts/research_pipeline/config.py` (these silently fall back to NJ when missing)
+2. Add state-specific columns to `regulatory_documents` and/or `statutes`, and to the explicit column selects in `regulatory-documents.repository.ts`
+3. Update CHECK constraints on all tables with a `jurisdiction` column (migration 0095 rewrites every constraint listing `'NYC'` generically; copy that pattern)
 4. Add CSS variables in `tokens.css` and a `STATE_CONFIG` entry in `types/state.ts`
 5. Update `formatStateCitation` in `lib/formatters/citations.ts`
 
@@ -32,7 +35,7 @@ Main table with hierarchy. **74 columns** - use `./scripts/db-query.sh describe 
 | `id` | bigserial | Primary key |
 | `source_index` | integer | Index from source data |
 | `type` | varchar(50) | regulation or policy_document |
-| `jurisdiction` | varchar(3) | NY, NJ, NYC (CHECK constraint) |
+| `jurisdiction` | varchar(3) | NY, NJ, NYC, MD (CHECK constraint) |
 | `title` | text | Document title |
 | `url` | text | Source URL |
 | `url_type` | varchar(50) | regulation (section) or title (container) |
@@ -54,6 +57,7 @@ Main table with hierarchy. **74 columns** - use `./scripts/db-query.sh describe 
 - NJAC: `njac_title`, `njac_chapter`, `njac_subchapter`, `njac_section`, etc.
 - NJSA: `njsa_title`, `njsa_chapter`, `njsa_section`, `njsa_citation`
 - RCNY: `rcny_title`, `rcny_title_name`, `rcny_chapter`, `rcny_chapter_name`, `rcny_section`, `rcny_section_name`
+- COMAR: `comar_title`, `comar_title_name`, `comar_part`, `comar_part_name`, `comar_subtitle`, `comar_subtitle_name`, `comar_chapter`, `comar_chapter_name`, `comar_section`, `comar_section_name`
 
 **Precomputed stats (denormalized):**
 
@@ -128,7 +132,7 @@ Barrier single-pass pipeline analysis results. One row per document analyzed.
 | `id` | bigserial | Primary key |
 | `document_id` | bigint | FK to regulatory_documents (nullable, partial unique index) |
 | `guidance_document_id` | bigint | FK to guidance_documents (nullable, partial unique index) |
-| `jurisdiction` | varchar(3) | NY, NJ, or NYC (CHECK constraint) |
+| `jurisdiction` | varchar(3) | NY, NJ, NYC, or MD (CHECK constraint) |
 | `run_id` | varchar(32) | Pipeline run identifier |
 
 **Analysis Results**
@@ -298,7 +302,7 @@ Pure regex match store. Tracks individual regex matches found during compliance 
 | `regex_match_pattern` | varchar(255) | Regex pattern that triggered the initial scan |
 | `regex_match_context` | text NOT NULL | Text window around the regex match (~600 chars) |
 | `url` | text | Link to the regulation or guidance doc |
-| `jurisdiction` | varchar(3) NOT NULL | NY, NJ, or NYC |
+| `jurisdiction` | varchar(3) NOT NULL | NY, NJ, NYC, or MD |
 | `created_at` | timestamp | When record was created |
 | `analysis_id` | bigint | FK to compliance_issue_analyses(id) ON DELETE SET NULL. Many-to-one link (many matches → one analysis). Set by searcher/pipeline after analysis INSERT. |
 | `run_id` | varchar(32) | Batch/run ID for tracking which scan created the record |
@@ -376,7 +380,7 @@ Document-level analysis results for the 3-tier research pipeline. One row per (d
 | `document_id` | bigint | FK to regulatory_documents (nullable after migration 0058) |
 | `guidance_document_id` | bigint | FK to guidance_documents (migration 0058) |
 | `issue_type` | varchar(50) | Issue type being analyzed |
-| `jurisdiction` | varchar(3) NOT NULL | NY, NJ, or NYC |
+| `jurisdiction` | varchar(3) NOT NULL | NY, NJ, NYC, or MD |
 | `grouped_match_count` | integer NOT NULL | Number of regex matches from compliance_issues analyzed together |
 
 **Tier 1: Match Filtering**
@@ -662,7 +666,7 @@ Tracks external standards incorporated by reference (NFPA codes, ICC codes, ASTM
 | `term_matched` | varchar(255) | Regex pattern that matched |
 | `context` | text NOT NULL | Context snippet around match |
 | `llm_confirmed` | boolean | Always true for saved records |
-| `jurisdiction` | varchar(3) NOT NULL | NY, NJ, or NYC |
+| `jurisdiction` | varchar(3) NOT NULL | NY, NJ, NYC, or MD |
 | `url` | text NOT NULL | Source URL |
 | `review_status` | varchar(50) | unreviewed, confirmed, false_positive, etc. |
 | `reviewed_by` | varchar(255) | Who reviewed |
@@ -703,7 +707,7 @@ Structured extraction of monetary charges (fines, fees, penalties, surcharges, f
 | `context` | text NOT NULL | Context snippet |
 | `term_matched` | text | Regex pattern that matched |
 | `llm_confirmed` | boolean | LLM verified as real charge |
-| `jurisdiction` | varchar(3) NOT NULL | NY, NJ, or NYC |
+| `jurisdiction` | varchar(3) NOT NULL | NY, NJ, NYC, or MD |
 | `url` | text | Source URL |
 | `review_status` | varchar(50) | Review workflow status |
 | `reviewed_by` | varchar(255) | Reviewer |
@@ -740,7 +744,7 @@ Canonical agency lookup table for deduplicating `responsible_agency` across fine
 | Column | Type | Description |
 |--------|------|-------------|
 | `id` | bigserial | Primary key |
-| `jurisdiction` | varchar(3) NOT NULL | NY, NJ, or NYC |
+| `jurisdiction` | varchar(3) NOT NULL | NY, NJ, NYC, or MD |
 | `canonical_name` | text NOT NULL | Canonical display name (InitCap) |
 | `abbreviation` | varchar(50) | Optional abbreviation (e.g., DOH) |
 | `level` | varchar(20) | Government level: federal, state, county, city, village, town, authority, judiciary, generic |
@@ -779,7 +783,7 @@ Hierarchy: Title → Chapter → Section (NJ), Law → Article → Section (NY),
 |--------|------|-------------|
 | `id` | bigserial | Primary key |
 | `citation` | varchar(50) NOT NULL | Full citation (e.g., "52:27D-119", "SOS 488", "NYC Admin 23-1201", "NYC Charter 8") |
-| `jurisdiction` | varchar(3) NOT NULL | NJ, NY, NYC (default 'NJ') |
+| `jurisdiction` | varchar(3) NOT NULL | NJ, NY, NYC, MD (default 'NJ') |
 | `title` | text NOT NULL | Human-readable title/name |
 | `content` | text NOT NULL | Full text content (for sections) |
 | `njsa_title` | varchar(10) | NJ: Title number |
@@ -971,8 +975,8 @@ Internal cross-references between regulatory documents and guidance documents (e
 | `target_guidance_id` | bigint | FK to guidance_documents (ON DELETE SET NULL) |
 | `is_resolved` | boolean | Whether citation was resolved to a target doc |
 | `resolution_notes` | text | Why resolution failed (for unresolved refs) |
-| `jurisdiction` | varchar(3) NOT NULL | NY, NJ, or NYC |
-| `source_jurisdiction` | varchar(3) NOT NULL | Jurisdiction of the source document (NY, NJ, NYC) |
+| `jurisdiction` | varchar(3) NOT NULL | NY, NJ, NYC, or MD |
+| `source_jurisdiction` | varchar(3) NOT NULL | Jurisdiction of the source document (NY, NJ, NYC, MD) |
 | `target_jurisdiction` | varchar(3) | Jurisdiction of the target document (nullable — unresolved refs may lack this) |
 | `created_at` | timestamp | When record was created |
 
@@ -1028,7 +1032,7 @@ User annotations on regulations with optional text anchoring.
 | `anchor_text` | text | The selected text (for validation) |
 | `content` | text NOT NULL | Note content |
 | `author_name` | varchar(255) | Who wrote it |
-| `jurisdiction` | varchar(3) NOT NULL | NY, NJ, or NYC (CHECK constraint) |
+| `jurisdiction` | varchar(3) NOT NULL | NY, NJ, NYC, or MD (CHECK constraint) |
 | `created_at` | timestamp | When created |
 | `updated_at` | timestamp | When last updated |
 
@@ -1050,7 +1054,7 @@ User bookmarks for pipeline analyses, regulatory documents, guidance documents, 
 | `guidance_document_id` | bigint | FK to guidance_documents (ON DELETE CASCADE) - null for regulatory doc/fine bookmarks |
 | `fine_id` | bigint | FK to fines_fees_penalties (ON DELETE CASCADE) - null for non-fine bookmarks |
 | `issue_type` | varchar(50) | Denormalized from analysis for filtering (null for document/guidance/fine bookmarks) |
-| `jurisdiction` | varchar(3) NOT NULL | NY, NJ, or NYC (CHECK constraint) |
+| `jurisdiction` | varchar(3) NOT NULL | NY, NJ, NYC, or MD (CHECK constraint) |
 | `notes` | text | Optional user notes explaining why bookmarked |
 | `created_by` | varchar(255) | Who created the bookmark |
 | `created_at` | timestamp | When bookmark was created |
@@ -1083,7 +1087,7 @@ User-defined colored tag groups for organizing bookmarks. Supports predefined (s
 | `name` | varchar(100) NOT NULL | Display name (e.g. "Easy Win", "Priority") |
 | `color` | varchar(7) | Hex color code, default `#6b7280` |
 | `icon` | varchar(50) | Optional icon name (nullable, currently unused) |
-| `jurisdiction` | varchar(3) | NULL = global, or 'NY'/'NJ'/'NYC' for jurisdiction-specific |
+| `jurisdiction` | varchar(3) | NULL = global, or 'NY'/'NJ'/'NYC'/'MD' for jurisdiction-specific |
 | `sort_order` | integer | Display ordering, default 0 |
 | `is_custom` | boolean | false = predefined seed data, true = user-created |
 | `category` | varchar(30) | Marker category (e.g. 'triage' for triage quick-tags), NULL for regular markers |

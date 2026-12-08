@@ -102,6 +102,9 @@ Each jurisdiction has a unique accent, background, and border color for visual d
 | `--color-state-nyc-accent` | `#059669` | New York City accent |
 | `--color-state-nyc-bg` | `rgba(5, 150, 105, 0.05)` | New York City background tint |
 | `--color-state-nyc-border` | `rgba(5, 150, 105, 0.15)` | New York City border tint |
+| `--color-state-md-accent` | `#b91c1c` | Maryland accent |
+| `--color-state-md-bg` | `rgba(185, 28, 28, 0.05)` | Maryland background tint |
+| `--color-state-md-border` | `rgba(185, 28, 28, 0.15)` | Maryland border tint |
 
 ---
 
@@ -1216,7 +1219,7 @@ Located at `components/home/HomeHero.tsx`. Server component — receives `stats`
 
 ### StateContextBar
 
-Displays the current jurisdiction with a dropdown to switch between available states. Sits below the main header.
+Displays the current jurisdiction with a dropdown to switch between enabled jurisdictions (`ENABLED_JURISDICTIONS`, set by `NEXT_PUBLIC_ENABLED_JURISDICTIONS`). Sits below the main header.
 
 ```tsx
 import { StateContextBar } from '@/components/layout/StateContextBar';
@@ -1226,7 +1229,7 @@ import { StateContextBar } from '@/components/layout/StateContextBar';
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `jurisdiction` | `JurisdictionCode` | required | Current jurisdiction (`NY`, `NJ`, `NYC`) |
+| `jurisdiction` | `JurisdictionCode` | required | Current jurisdiction (`NY`, `NJ`, `NYC`, `MD`) |
 
 Uses state-specific accent colors (`--color-state-{code}-accent`, `--color-state-{code}-bg`). Persists selection to localStorage and maintains query parameters when switching.
 

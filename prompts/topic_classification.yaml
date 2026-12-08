@@ -20,7 +20,7 @@
 #   python scripts/classify_topics.py --poll             # check/import results
 
 classify:
-  updated_at: "2026-11-04"
+  updated_at: "2026-12-07"
   description: |
     Multi-label topic classification for Barrier regulatory findings. Assigns
     2-6 topic labels from a predefined taxonomy of 50 topics organized into
@@ -83,7 +83,7 @@ classify:
     - timelines_deadlines: Response times, deemed-approved, automatic denial
     - safety_risk_standards: Zero-risk language, absolute requirements, proportionality
     - outdated_references: Obsolete citations, superseded standards, dead references
-    - federal_mandates: Requirements driven by federal law NY can't change alone
+    - federal_mandates: Requirements driven by federal law {jurisdiction_short} can't change alone
     - conflicting_requirements: Contradictory mandates, cascading rigidity
     - scope_of_practice: Who can do what, credential requirements, supervision
     - facility_space: Square footage, physical plant, equipment mandates

@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { getExcludedDocuments, type ExcludedDocument } from '@/lib/actions/regulations';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { DEFAULT_JURISDICTION } from '@/types/state';
 
 /**
  * Collapsible list showing documents excluded from analysis.
@@ -13,7 +14,7 @@ import { Button } from '@/components/ui/Button';
  */
 export function ExcludedSectionsList() {
   const params = useParams();
-  const state = (params.state as string) || 'ny';
+  const state = (params.state as string) || DEFAULT_JURISDICTION;
 
   const [isExpanded, setIsExpanded] = useState(false);
   const [isPending, startTransition] = useTransition();

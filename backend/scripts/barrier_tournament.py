@@ -69,6 +69,9 @@ from dotenv import load_dotenv
 import psycopg
 import yaml
 
+from lib.jurisdictions import default_jurisdiction
+from lib.prompt_context import render_jurisdiction_context
+
 PROJECT_ROOT = Path(__file__).parent.parent.parent
 load_dotenv(PROJECT_ROOT / "backend" / ".env")
 
@@ -80,9 +83,15 @@ with open(PROJECT_ROOT / "prompts" / "tournament.yaml") as _f:
     _PROMPTS = yaml.safe_load(_f)
 
 
+# Jurisdiction the tournament frames its findings in (prompt wording + web search).
+# Set DEFAULT_JURISDICTION in .env (e.g. md); falls back to NY. Findings are not
+# filtered by jurisdiction, so run it against a single-jurisdiction dataset.
+TOURNAMENT_JURISDICTION = default_jurisdiction("NY")
+
+
 def _get_system(prompt_key: str) -> str:
     """Get the system prompt for a tournament step."""
-    return _PROMPTS[prompt_key]["system"].strip()
+    return render_jurisdiction_context(_PROMPTS[prompt_key]["system"].strip(), TOURNAMENT_JURISDICTION)
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -1236,7 +1245,7 @@ async def run_verification(pass_name: str = "pass1"):
         "input_schema": VerificationResult.model_json_schema(),
     }
 
-    web_search_tool = get_web_search_tool(jurisdiction="NY", max_uses=3)
+    web_search_tool = get_web_search_tool(jurisdiction=TOURNAMENT_JURISDICTION, max_uses=3)
     tools = [web_search_tool, submit_tool]
 
     system_prompt = _get_system("verification")

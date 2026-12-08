@@ -76,6 +76,7 @@ When working on the Next.js frontend, follow these patterns:
 - All prompts are centralized in the `/prompts/` directory:
   - `prompts/core.yaml` - Core analysis prompts (definitions)
   - `prompts/compliance_issues.yaml` - All 49 compliance issue types with patterns and prompts (includes fines_fees_penalties dedicated-table config)
+  - `prompts/jurisdiction_context.yaml` - Per-jurisdiction legal context (notarization, criminal records, language access) filled into prompts via placeholders; see the prompt-writing skill
 - Prompts have `system` (static, cached) and `template` (dynamic) sections
 - When adding/modifying prompts, update the appropriate file in `/prompts/`
 - **Important:** When modifying any prompt, update its `updated_at` field to today's date (YYYY-MM-DD format)

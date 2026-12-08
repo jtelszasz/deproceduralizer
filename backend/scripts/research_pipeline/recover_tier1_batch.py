@@ -20,6 +20,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 from lib.batch import BatchManager, parse_batch_result_tool_use
+from lib.jurisdictions import default_jurisdiction
 from scripts.research_pipeline.ids import parse_custom_id
 from scripts.research_pipeline.models.llm_outputs import Tier1Output
 from scripts.summarization.db_queries import get_connection
@@ -52,7 +53,7 @@ def main():
         description="Recover Tier 1 batch results and import to DB"
     )
     parser.add_argument("--batch-id", required=True, help="Anthropic batch ID")
-    parser.add_argument("--state", default="NY", help="State code (default: NY)")
+    parser.add_argument("--state", default=default_jurisdiction("NY"), help="State code (default: DEFAULT_JURISDICTION from .env, else NY)")
     parser.add_argument("--dry-run", action="store_true", help="Preview without importing")
     args = parser.parse_args()
 

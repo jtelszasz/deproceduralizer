@@ -17,6 +17,7 @@ import { RegulationActions } from './RegulationActions';
 import { TechnicalDetailsSection } from './TechnicalDetailsSection';
 import { ReviewForm } from './ReviewForm';
 import type { ComplianceIssueCardProps } from './types';
+import { DEFAULT_JURISDICTION } from '@/types/state';
 
 export const ComplianceIssueCard = forwardRef<HTMLDivElement, ComplianceIssueCardProps>(
   ({ issue, onUpdated, isFocused = false }, ref) => {
@@ -54,7 +55,7 @@ export const ComplianceIssueCard = forwardRef<HTMLDivElement, ComplianceIssueCar
         {/* Summary context, breadcrumbs, and citation */}
         <SummaryContext
           regulation={issue.regulation}
-          state={issue.jurisdiction ?? 'ny'}
+          state={issue.jurisdiction ?? DEFAULT_JURISDICTION}
           citation={citation ?? ''}
           guidance={issue.guidance}
         />

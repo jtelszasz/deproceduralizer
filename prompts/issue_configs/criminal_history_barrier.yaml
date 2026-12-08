@@ -1,20 +1,18 @@
 criminal_history_barrier:
-  updated_at: '2026-03-05'
+  updated_at: '2026-12-07'
   display_name: Criminal History Barrier
   db_issue_type: criminal_history_barrier
   category: Equity & Access
   description: 'Criminal history used as automatic disqualifier without the legally required
-    Article 23-A balancing test. Approximately 88% of NY regulations mentioning felony
-    convictions lack the required multi-factor individualized assessment, creating blanket
-    barriers to employment and licensing that violate state policy.'
+    {criminal_records_law} balancing test. {criminal_history_corpus_note}'
   positive_indicators:
   - Felony or misdemeanor conviction as automatic disqualifier
-  - No reference to Article 23-A balancing factors
+  - No reference to {criminal_records_law} balancing factors
   - '"shall not be licensed if convicted" without exceptions'
   - Blanket prohibition without individualized assessment
   - Background check required with no guidance on how results are evaluated
   negative_indicators:
-  - Article 23-A balancing test explicitly referenced
+  - '{criminal_records_law} balancing test explicitly referenced'
   - Individualized assessment or multi-factor evaluation described
   - Background check used as one input in broader evaluation
   - Restriction narrowly tailored to directly related offenses with clear nexus
@@ -27,7 +25,7 @@ criminal_history_barrier:
     - '+1: Broad category of offenses (any felony vs. specific offenses)'
     - '+1: Affects individual professional licenses'
     decreases:
-    - '-2: Article 23-A balancing test referenced'
+    - '-2: {criminal_records_law} balancing test referenced'
     - '-1: Narrowly tailored to directly related offenses'
     - '-1: Individualized assessment process described'
   patterns:

@@ -51,6 +51,17 @@ def get_jurisdiction_config(jurisdiction: str) -> dict:
                 "rcny_section", "rcny_section_name",
             ]
         }
+    elif jurisdiction == "MD":
+        return {
+            "prefix": "comar",
+            "fields": [
+                "comar_title", "comar_title_name",
+                "comar_part", "comar_part_name",
+                "comar_subtitle", "comar_subtitle_name",
+                "comar_chapter", "comar_chapter_name",
+                "comar_section", "comar_section_name",
+            ]
+        }
     else:
         raise ValueError(f"Unknown jurisdiction: {jurisdiction}")
 

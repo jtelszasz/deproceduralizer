@@ -6,7 +6,7 @@ import { Search } from 'lucide-react';
 import { getJurisdictionFromPathname } from '@/hooks';
 import {
   getJurisdictionConfig,
-  VALID_JURISDICTIONS,
+  ENABLED_JURISDICTIONS,
   JURISDICTION_CONFIG,
   JURISDICTION_STORAGE_KEY,
   type JurisdictionCode,
@@ -25,7 +25,7 @@ export function GlobalSearch() {
   useEffect(() => {
     if (isHomepage && typeof window !== 'undefined') {
       const saved = localStorage.getItem(JURISDICTION_STORAGE_KEY) as JurisdictionCode | null;
-      if (saved && VALID_JURISDICTIONS.includes(saved)) {
+      if (saved && ENABLED_JURISDICTIONS.includes(saved)) {
         setSelectedJurisdiction(saved);
       }
     }
@@ -174,7 +174,7 @@ export function GlobalSearch() {
                     role="listbox"
                     aria-label="Select jurisdiction"
                   >
-                    {VALID_JURISDICTIONS.map((option) => {
+                    {ENABLED_JURISDICTIONS.map((option) => {
                       const optionConfig = JURISDICTION_CONFIG[option];
                       const isSelected = option === activeJurisdiction;
 

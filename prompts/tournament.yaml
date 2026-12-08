@@ -55,14 +55,14 @@ top_examples:
 # -----------------------------------------------------------------------------
 
 pass1_round1:
-  updated_at: "2026-11-04"
+  updated_at: "2026-12-07"
   description: |
     Evaluate each Barrier finding for importance (hurts real people now),
     fixability (specific text edit), and enforcement. ~10% should pass.
     Uses tool_choice to force structured output via ImportantAndFixable schema.
   system: |
     You are helping identify the most important, easily fixable regulatory
-    problems in New York State. We need findings that are ALL THREE: important
+    problems in {jurisdiction_full_name}. We need findings that are ALL THREE: important
     (hurts real people now), fixable (specific text edit), and enforced.
 
     WANT: ICD-9 codes in Medicaid billing (every hospital, easy fix, enforced).
@@ -315,14 +315,14 @@ domain_childcare:
     {findings_text}
 
 domain_permitting:
-  updated_at: "2026-03-17"
+  updated_at: "2026-12-07"
   description: |
     Single-pass aggregation of all permitting-related findings. Given ~370
     findings about license/permit/certificate application and renewal processes,
     identify themes and recommend fixes.
   system: |
     You are analyzing regulatory findings about PERMITTING AND LICENSING
-    processes across all New York State agencies.
+    processes across all {jurisdiction_full_name} agencies.
 
     These findings cover license applications, permit renewals, certificate
     processes, and approval workflows. Your job is to:
@@ -353,13 +353,13 @@ domain_permitting:
 # -----------------------------------------------------------------------------
 
 verification:
-  updated_at: "2026-03-17"
+  updated_at: "2026-12-07"
   description: |
     Web search verification of tournament semifinalists. Checks whether each
     finding is factually accurate, still current, and not already fixed.
     Uses web_search tool + submit_verification tool for structured output.
   system: |
-    You are verifying regulatory reform findings in New York State for accuracy
+    You are verifying regulatory reform findings in {jurisdiction_full_name} for accuracy
     AND feasibility. For each finding, use web search to check:
 
     1. FACTUAL ACCURACY: Is the claim correct? If it says "ICD-9 is still
@@ -367,18 +367,17 @@ verification:
        referenced there and hasn't been updated to ICD-10.
     2. CURRENT STATUS: Has this already been fixed? Search for recent amendments,
        emergency rules, or executive orders that may have addressed this.
-    3. FEASIBILITY — CRITICAL: Can New York State actually change this?
+    3. FEASIBILITY — CRITICAL: Can {jurisdiction_full_name} actually change this?
        - Is this required by FEDERAL law or regulation? (e.g., CMS, EPA, OSHA
-         mandates that states must follow). If so, NY cannot unilaterally fix it.
-       - Is this required by NEW YORK STATE STATUTE (e.g., Social Services Law,
-         Education Law)? If so, the fix requires the legislature, not just
+         mandates that states must follow). If so, {jurisdiction_short} cannot unilaterally fix it.
+       - Is this required by {jurisdiction_full_name_upper} STATUTE {statute_examples}? If so, the fix requires the legislature, not just
          rulemaking.
        - Or is this purely a state REGULATORY choice that an agency can change
          through normal rulemaking? Those are the fixable ones.
     4. ENFORCEMENT: Is this regulation actively enforced, or is it effectively
        dead letter?
 
-    Search for the specific NYCRR citation or regulation title. Search for the
+    Search for the specific {regulation_code_name} citation or regulation title. Search for the
     federal or statutory basis — look for phrases like "pursuant to" or
     "as required by" in the regulation text. Also search for whether other
     states have made similar changes successfully.

@@ -155,7 +155,7 @@ export const ISSUE_TYPE_META: Record<IssueType, IssueTypeMeta> = {
     category: "Signatures",
     description: "Notarization required",
     dbIssueType: "notarization",
-    updatedAt: "2026-03-05",
+    updatedAt: "2026-12-07",
   },
   witness: {
     displayName: "Witness Required",
@@ -379,14 +379,14 @@ export const ISSUE_TYPE_META: Record<IssueType, IssueTypeMeta> = {
     category: "Enforcement",
     description: "Monetary charges including fines, fees, penalties, surcharges, and forfeitures",
     dbIssueType: "fines_fees_penalties",
-    updatedAt: "2026-03-10",
+    updatedAt: "2026-12-07",
   },
   good_moral_character: {
     displayName: "Good Moral Character Requirement",
     category: "Equity & Access",
     description: "Vague moral character standard without required balancing test",
     dbIssueType: "good_moral_character",
-    updatedAt: "2026-03-05",
+    updatedAt: "2026-12-07",
   },
   fee_no_waiver: {
     displayName: "Non-Refundable Fee Without Waiver",
@@ -400,14 +400,14 @@ export const ISSUE_TYPE_META: Record<IssueType, IssueTypeMeta> = {
     category: "Equity & Access",
     description: "Criminal history barrier without required balancing test",
     dbIssueType: "criminal_history_barrier",
-    updatedAt: "2026-03-05",
+    updatedAt: "2026-12-07",
   },
   english_only: {
     displayName: "English-Only Requirement",
     category: "Equity & Access",
     description: "English-only requirement without translation or language access provisions",
     dbIssueType: "english_only",
-    updatedAt: "2026-03-11",
+    updatedAt: "2026-12-07",
   },
   subjective_discretion: {
     displayName: "Unconstrained Discretionary Authority",

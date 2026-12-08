@@ -2,7 +2,7 @@
 
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { Container } from './Container';
-import { JURISDICTION_CONFIG, VALID_JURISDICTIONS, JURISDICTION_STORAGE_KEY, type JurisdictionCode } from '@/types/state';
+import { JURISDICTION_CONFIG, ENABLED_JURISDICTIONS, JURISDICTION_STORAGE_KEY, type JurisdictionCode } from '@/types/state';
 import { useEffect, useState } from 'react';
 
 interface StateContextBarProps {
@@ -137,7 +137,7 @@ export function StateContextBar({ jurisdiction }: StateContextBarProps) {
                   role="listbox"
                   aria-label="Select state"
                 >
-                  {VALID_JURISDICTIONS.map((jurisdictionOption) => {
+                  {ENABLED_JURISDICTIONS.map((jurisdictionOption) => {
                     const optionConfig = JURISDICTION_CONFIG[jurisdictionOption];
                     const isSelected = jurisdictionOption === jurisdiction;
 

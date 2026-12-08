@@ -83,6 +83,14 @@ JURISDICTIONS: dict[str, JurisdictionConfig] = {
         statute_pattern=None,
         statute_citation_prefix=None,
     ),
+    'md': JurisdictionConfig(
+        jurisdiction_code='MD',
+        citation_prefix='comar',
+        # Maryland statutes not imported yet
+        statute_file=None,
+        statute_pattern=None,
+        statute_citation_prefix=None,
+    ),
 }
 
 # Deprecated alias

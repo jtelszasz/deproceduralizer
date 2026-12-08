@@ -6,13 +6,20 @@ hardcoded jurisdiction lists scattered across scripts.
 
 import argparse
 import logging
+import os
+from pathlib import Path
 from typing import Literal
+
+from dotenv import load_dotenv
 
 logger = logging.getLogger(__name__)
 
-JurisdictionCode = Literal["NJ", "NY", "NYC"]
+# Same .env that lib/db.py loads; needed here so CLI defaults can read DEFAULT_JURISDICTION
+load_dotenv(Path(__file__).parent.parent / ".env", override=False)
 
-VALID_JURISDICTIONS: list[str] = ["NJ", "NY", "NYC"]
+JurisdictionCode = Literal["NJ", "NY", "NYC", "MD"]
+
+VALID_JURISDICTIONS: list[str] = ["NJ", "NY", "NYC", "MD"]
 VALID_JURISDICTIONS_LOWER: list[str] = [j.lower() for j in VALID_JURISDICTIONS]
 
 # Mapping from jurisdiction to the column prefix used in regulatory_documents
@@ -20,15 +27,38 @@ _JURISDICTION_PREFIX_MAP: dict[str, str] = {
     "NJ": "njac",
     "NYC": "rcny",
     "NY": "nycrr",
+    "MD": "comar",
 }
+
+# Prefixes whose hierarchy has no subchapter/part columns
+# (COMAR's Part level exists only in Title 26 and is not a filterable unit)
+_PREFIXES_WITHOUT_SUBCHAPTER_PART = {"rcny", "comar"}
 
 
 def jurisdiction_prefix(jurisdiction: str) -> str:
-    """Return the DB column prefix for a jurisdiction (e.g. 'njac', 'nycrr', 'rcny').
+    """Return the DB column prefix for a jurisdiction (e.g. 'njac', 'nycrr', 'rcny', 'comar').
 
     Used to build column names like f'{prefix}_title', f'{prefix}_section', etc.
     """
     return _JURISDICTION_PREFIX_MAP.get(jurisdiction.upper(), "nycrr")
+
+
+def default_jurisdiction(fallback: str) -> str:
+    """Default for a --state flag: DEFAULT_JURISDICTION from .env if valid, else the script's own fallback.
+
+    Returns uppercase (e.g. 'MD'); callers that use lowercase choices should call .lower().
+    """
+    configured = os.getenv("DEFAULT_JURISDICTION", "").strip().upper()
+    if configured in VALID_JURISDICTIONS:
+        return configured
+    if configured:
+        logger.warning("Ignoring invalid DEFAULT_JURISDICTION=%r", configured)
+    return fallback.upper()
+
+
+def has_subchapter_part(prefix: str) -> bool:
+    """Whether a column prefix has {prefix}_subchapter and {prefix}_part columns."""
+    return prefix not in _PREFIXES_WITHOUT_SUBCHAPTER_PART
 
 
 def title_column_for_jurisdiction(jurisdiction: str) -> str:
@@ -38,6 +68,7 @@ def title_column_for_jurisdiction(jurisdiction: str) -> str:
         title_column_for_jurisdiction("NJ")  -> "njac_title"
         title_column_for_jurisdiction("NY")  -> "nycrr_title"
         title_column_for_jurisdiction("NYC") -> "rcny_title"
+        title_column_for_jurisdiction("MD")  -> "comar_title"
     """
     return f"{jurisdiction_prefix(jurisdiction)}_title"
 

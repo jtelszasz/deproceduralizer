@@ -8,6 +8,7 @@ import { ISSUE_TYPE_LABELS, formatLabel } from '@/types/regulation';
 import { formatStateCitation } from '@/lib/formatters/citations';
 import { CardWrapper, CornellLink, LazyDocumentTextViewer, HierarchyTreeView } from './shared';
 import { FileWarning, MessageCircleQuestion, ExternalLink } from 'lucide-react';
+import { DEFAULT_JURISDICTION } from '@/types/state';
 
 interface NeedMoreInfoCardProps {
   item: DeveloperItem;
@@ -19,7 +20,7 @@ interface NeedMoreInfoCardProps {
 }
 
 export const NeedMoreInfoCard = forwardRef<HTMLDivElement, NeedMoreInfoCardProps>(
-  ({ item, isOwner, onUpdated, isFocused = false, state = 'ny' }, ref) => {
+  ({ item, isOwner, onUpdated, isFocused = false, state = DEFAULT_JURISDICTION }, ref) => {
     const [isPending, startTransition] = useTransition();
     const [error, setError] = useState<string | null>(null);
     const [responseNotes, setResponseNotes] = useState(item.teamNotes || '');

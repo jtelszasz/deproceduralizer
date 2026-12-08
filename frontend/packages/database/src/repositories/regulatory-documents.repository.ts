@@ -163,6 +163,17 @@ export class RegulatoryDocumentsRepository extends BaseRepository {
         rcnyChapterName: regulatoryDocuments.rcnyChapterName,
         rcnySection: regulatoryDocuments.rcnySection,
         rcnySectionName: regulatoryDocuments.rcnySectionName,
+        // COMAR columns
+        comarTitle: regulatoryDocuments.comarTitle,
+        comarTitleName: regulatoryDocuments.comarTitleName,
+        comarPart: regulatoryDocuments.comarPart,
+        comarPartName: regulatoryDocuments.comarPartName,
+        comarSubtitle: regulatoryDocuments.comarSubtitle,
+        comarSubtitleName: regulatoryDocuments.comarSubtitleName,
+        comarChapter: regulatoryDocuments.comarChapter,
+        comarChapterName: regulatoryDocuments.comarChapterName,
+        comarSection: regulatoryDocuments.comarSection,
+        comarSectionName: regulatoryDocuments.comarSectionName,
         // Display-optimized fields
         shortTitle: regulatoryDocuments.shortTitle,
         levelIdentifier: regulatoryDocuments.levelIdentifier,
@@ -303,6 +314,17 @@ export class RegulatoryDocumentsRepository extends BaseRepository {
         rcnyChapterName: regulatoryDocuments.rcnyChapterName,
         rcnySection: regulatoryDocuments.rcnySection,
         rcnySectionName: regulatoryDocuments.rcnySectionName,
+        // COMAR columns
+        comarTitle: regulatoryDocuments.comarTitle,
+        comarTitleName: regulatoryDocuments.comarTitleName,
+        comarPart: regulatoryDocuments.comarPart,
+        comarPartName: regulatoryDocuments.comarPartName,
+        comarSubtitle: regulatoryDocuments.comarSubtitle,
+        comarSubtitleName: regulatoryDocuments.comarSubtitleName,
+        comarChapter: regulatoryDocuments.comarChapter,
+        comarChapterName: regulatoryDocuments.comarChapterName,
+        comarSection: regulatoryDocuments.comarSection,
+        comarSectionName: regulatoryDocuments.comarSectionName,
         // Display-optimized fields
         shortTitle: regulatoryDocuments.shortTitle,
         levelIdentifier: regulatoryDocuments.levelIdentifier,
@@ -413,6 +435,17 @@ export class RegulatoryDocumentsRepository extends BaseRepository {
         rcnyChapterName: regulatoryDocuments.rcnyChapterName,
         rcnySection: regulatoryDocuments.rcnySection,
         rcnySectionName: regulatoryDocuments.rcnySectionName,
+        // COMAR columns
+        comarTitle: regulatoryDocuments.comarTitle,
+        comarTitleName: regulatoryDocuments.comarTitleName,
+        comarPart: regulatoryDocuments.comarPart,
+        comarPartName: regulatoryDocuments.comarPartName,
+        comarSubtitle: regulatoryDocuments.comarSubtitle,
+        comarSubtitleName: regulatoryDocuments.comarSubtitleName,
+        comarChapter: regulatoryDocuments.comarChapter,
+        comarChapterName: regulatoryDocuments.comarChapterName,
+        comarSection: regulatoryDocuments.comarSection,
+        comarSectionName: regulatoryDocuments.comarSectionName,
         // Display-optimized fields
         shortTitle: regulatoryDocuments.shortTitle,
         levelIdentifier: regulatoryDocuments.levelIdentifier,
@@ -1167,16 +1200,18 @@ export class RegulatoryDocumentsRepository extends BaseRepository {
    * Get stats for all states at once (for state selector cards)
    */
   async getAllJurisdictionStats(): Promise<Record<JurisdictionCode, DashboardStats>> {
-    const [nyStats, njStats, nycStats] = await Promise.all([
+    const [nyStats, njStats, nycStats, mdStats] = await Promise.all([
       this.getDashboardStats('ny'),
       this.getDashboardStats('nj'),
       this.getDashboardStats('nyc'),
+      this.getDashboardStats('md'),
     ]);
 
     return {
       ny: nyStats,
       nj: njStats,
       nyc: nycStats,
+      md: mdStats,
     };
   }
 

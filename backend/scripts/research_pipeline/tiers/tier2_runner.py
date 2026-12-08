@@ -489,6 +489,7 @@ def _prepare_tier2_request(
     prompt_parts = format_tier_prompt(
         tier=tier2_config,
         issue=issue_config,
+        jurisdiction=unit.unit.jurisdiction,
         batch_context_vars=batch_context_vars,
         # Document-specific variables (Layer 4)
         citation=unit.unit.citation,
@@ -594,6 +595,7 @@ def _prepare_tier2_guidance_batch(
         prompt_parts = format_tier_prompt(
             tier=tier2_config,
             issue=issue_config,
+            jurisdiction=unit.unit.jurisdiction,
             batch_context_vars=batch_context_vars,
             citation=metadata.get("citation", unit.unit.citation),
             title=metadata.get("title", unit.unit.title or ""),
@@ -822,6 +824,7 @@ async def run_tier2_with_reruns(
             prompt_parts = format_tier_prompt(
                 tier=tier2_config,
                 issue=issue_config,
+                jurisdiction=unit.unit.jurisdiction,
                 batch_context_vars=batch_context_vars,
                 citation=prompt_citation,
                 title=prompt_title,

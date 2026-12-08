@@ -540,6 +540,7 @@ async def run_tier3_realtime(
             prompt_parts = format_tier_prompt(
                 tier=tier3_config,
                 issue=issue_config,
+                jurisdiction=jurisdiction,
                 citation=unit.unit.citation,
                 title=unit.unit.title or "",
                 issue_type=issue_config.db_issue_type,
@@ -778,6 +779,7 @@ def prepare_tier3_batch(
         prompt_parts = format_tier_prompt(
             tier=tier3_config,
             issue=issue_config,
+            jurisdiction=jurisdiction,
             citation=unit.unit.citation,
             title=unit.unit.title or "",
             issue_type=issue_config.db_issue_type,

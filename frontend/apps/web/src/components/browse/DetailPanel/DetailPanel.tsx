@@ -15,13 +15,14 @@ import { CrossReferencesSection } from './CrossReferencesSection';
 import { IncomingReferencesSection } from './IncomingReferencesSection';
 import { StatuteLinksSection } from './StatuteLinksSection';
 import type { DetailPanelProps } from './types';
+import { DEFAULT_JURISDICTION } from '@/types/state';
 
 export function DetailPanel({ documentId, onClose, onNavigate, fullScreen = false }: DetailPanelProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
   const heightClass = fullScreen ? 'h-full' : 'h-[calc(100vh-16rem)]';
-  const jurisdiction = getJurisdictionFromPathname(pathname, 'ny');
+  const jurisdiction = getJurisdictionFromPathname(pathname, DEFAULT_JURISDICTION);
 
   const currentUrl = searchParams.toString()
     ? `${pathname}?${searchParams.toString()}`

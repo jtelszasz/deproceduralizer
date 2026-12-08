@@ -1,20 +1,18 @@
 good_moral_character:
-  updated_at: '2026-03-05'
+  updated_at: '2026-12-07'
   display_name: Good Moral Character Requirement
   db_issue_type: good_moral_character
   category: Equity & Access
-  description: 'Vague "good moral character" standard without legally required Article 23-A
-    balancing test. Approximately 96% of NY regulations using this language omit the required
-    multi-factor evaluation, creating unchecked discretion that disproportionately affects
-    people with criminal histories, immigrants, and other marginalized communities.'
+  description: 'Vague "good moral character" standard without legally required {criminal_records_law}
+    balancing test. {moral_character_corpus_note}'
   positive_indicators:
   - '"good moral character" required without defined criteria'
-  - No reference to Article 23-A balancing factors
+  - No reference to {criminal_records_law} balancing factors
   - Broad discretion given to licensing authority
   - '"satisfactory character" without objective standard'
   - Character evaluation with no appeal or review process
   negative_indicators:
-  - Article 23-A balancing factors explicitly referenced
+  - '{criminal_records_law} balancing factors explicitly referenced'
   - Concrete evaluation criteria provided (specific offenses listed, timeframes defined)
   - Character is one factor among clearly listed objective criteria
   - Bar admission or similar context with published evaluation standards
@@ -26,7 +24,7 @@ good_moral_character:
     - '+1: Affects individual professional licenses (not business licenses)'
     - '+1: No appeal process for character determination'
     decreases:
-    - '-2: Article 23-A balancing test referenced'
+    - '-2: {criminal_records_law} balancing test referenced'
     - '-1: Some objective criteria provided'
     - '-1: Appeal or review process available'
   patterns:

@@ -13,7 +13,7 @@ import psycopg
 from dotenv import load_dotenv
 from psycopg import Connection
 
-from lib.jurisdictions import jurisdiction_prefix
+from lib.jurisdictions import has_subchapter_part, jurisdiction_prefix
 
 # Load .env from project root on first import (override=False so it won't
 # clobber env vars that are already set, e.g. in production).
@@ -350,12 +350,13 @@ def get_filtered_documents(
         conditions.append(f"{prefix}_chapter = %s")
         params.append(chapter)
 
-    # RCNY doesn't have subchapter/part columns
-    if subchapter and prefix != 'rcny':
+    # RCNY and COMAR don't have subchapter/part columns
+    has_sub_part = has_subchapter_part(prefix)
+    if subchapter and has_sub_part:
         conditions.append(f"{prefix}_subchapter = %s")
         params.append(subchapter)
 
-    if part and prefix != 'rcny':
+    if part and has_sub_part:
         conditions.append(f"{prefix}_part = %s")
         params.append(part)
 
@@ -363,8 +364,8 @@ def get_filtered_documents(
         conditions.append("hierarchy_level = %s")
         params.append(hierarchy_level)
 
-    # Build SELECT columns based on state (RCNY has fewer hierarchy columns)
-    if prefix == 'rcny':
+    # Build SELECT columns based on state (RCNY and COMAR have fewer hierarchy columns)
+    if not has_sub_part:
         select_cols = f"{prefix}_title, {prefix}_chapter, {prefix}_section"
     else:
         select_cols = f"{prefix}_title, {prefix}_chapter, {prefix}_subchapter, {prefix}_part, {prefix}_section"
@@ -398,7 +399,7 @@ def get_filtered_documents(
                 f'{prefix}_title': row[6],
                 f'{prefix}_chapter': row[7],
             }
-            if prefix == 'rcny':
+            if not has_sub_part:
                 result[f'{prefix}_section'] = row[8]
             else:
                 result[f'{prefix}_subchapter'] = row[8]

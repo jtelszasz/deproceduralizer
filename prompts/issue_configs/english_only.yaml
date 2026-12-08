@@ -1,13 +1,10 @@
 english_only:
-  updated_at: '2026-04-05'
+  updated_at: '2026-12-07'
   display_name: English-Only Requirement
   db_issue_type: english_only
   category: Equity & Access
   description: 'English-only requirement without translation or language access provisions.
-    NY Executive Order 26 requires state agencies to provide language access services
-    for Limited English Proficiency (LEP) populations. Regulations that mandate English-only
-    submissions without translation provisions may violate this requirement and create
-    barriers for LEP communities. English-only internal culture also affects service
+    {language_access_summary} English-only internal culture also affects service
     delivery to diverse populations by limiting the hiring pool, reducing effectiveness
     with LEP communities, and burdening multilingual staff.'
   positive_indicators:

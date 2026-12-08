@@ -6,6 +6,22 @@ import { definitionDocumentOccurrences } from '../schema/definition-document-occ
 import { regulatoryDocuments } from '../schema/regulatory-documents';
 import { JurisdictionCode, normalizeJurisdiction } from '../schema/constants';
 
+/**
+ * LIKE pattern matching a jurisdiction's Cornell LII source URLs.
+ * Definitions are joined to their state by URL because document_id is NULL.
+ * Anything other than NY/MD keeps the historical New Jersey pattern.
+ */
+function sourceUrlPattern(jurisdiction: string): string {
+  switch (jurisdiction.toLowerCase()) {
+    case 'ny':
+      return '%new-york%';
+    case 'md':
+      return '%maryland%';
+    default:
+      return '%new-jersey%';
+  }
+}
+
 export interface DefinitionWithContext extends Definition {
   regulation?: {
     id: number;
@@ -501,7 +517,7 @@ export class DefinitionsRepository extends BaseRepository {
 
     // Build base conditions - join via URL to get state
     // Since document_id is NULL, we need to join on URL
-    const jurisdictionPattern = jurisdiction.toLowerCase() === 'ny' ? '%new-york%' : '%new-jersey%';
+    const jurisdictionPattern = sourceUrlPattern(jurisdiction);
 
     const conditions: ReturnType<typeof eq>[] = [];
 
@@ -689,7 +705,7 @@ export class DefinitionsRepository extends BaseRepository {
    * Get stats for the glossary header
    */
   async getStats(jurisdiction: JurisdictionCode): Promise<DefinitionStats> {
-    const jurisdictionPattern = jurisdiction.toLowerCase() === 'ny' ? '%new-york%' : '%new-jersey%';
+    const jurisdictionPattern = sourceUrlPattern(jurisdiction);
     const jurisdictionCondition = like(definitions.url, jurisdictionPattern);
 
     // Get total count
@@ -737,7 +753,7 @@ export class DefinitionsRepository extends BaseRepository {
    * Search definitions by term
    */
   async searchByTerm(jurisdiction: JurisdictionCode, term: string): Promise<DefinitionWithContext[]> {
-    const jurisdictionPattern = jurisdiction.toLowerCase() === 'ny' ? '%new-york%' : '%new-jersey%';
+    const jurisdictionPattern = sourceUrlPattern(jurisdiction);
 
     const results = await this.db
       .select({
@@ -853,7 +869,7 @@ export class DefinitionsRepository extends BaseRepository {
    * Get alphabetical index with counts for A-Z navigation
    */
   async getAlphabeticalIndex(jurisdiction: JurisdictionCode): Promise<AlphabeticalIndex[]> {
-    const jurisdictionPattern = jurisdiction.toLowerCase() === 'ny' ? '%new-york%' : '%new-jersey%';
+    const jurisdictionPattern = sourceUrlPattern(jurisdiction);
 
     const results = await this.db
       .select({
@@ -875,7 +891,7 @@ export class DefinitionsRepository extends BaseRepository {
    * Get all unique scopes for filter dropdown
    */
   async getScopes(jurisdiction: JurisdictionCode): Promise<string[]> {
-    const jurisdictionPattern = jurisdiction.toLowerCase() === 'ny' ? '%new-york%' : '%new-jersey%';
+    const jurisdictionPattern = sourceUrlPattern(jurisdiction);
 
     const results = await this.db
       .selectDistinct({ scope: definitions.scope })
@@ -901,7 +917,7 @@ export class DefinitionsRepository extends BaseRepository {
   }): Promise<PaginatedAggregatedResult> {
     const { jurisdiction, search, letter, page = 1, pageSize = 20 } = options;
     const offset = (page - 1) * pageSize;
-    const jurisdictionPattern = jurisdiction.toLowerCase() === 'ny' ? '%new-york%' : '%new-jersey%';
+    const jurisdictionPattern = sourceUrlPattern(jurisdiction);
 
     const conditions: ReturnType<typeof eq>[] = [like(definitions.url, jurisdictionPattern)];
 
@@ -1004,7 +1020,7 @@ export class DefinitionsRepository extends BaseRepository {
     normalizedTerm: string,
     jurisdiction: JurisdictionCode
   ): Promise<DefinitionWithContext[]> {
-    const jurisdictionPattern = jurisdiction.toLowerCase() === 'ny' ? '%new-york%' : '%new-jersey%';
+    const jurisdictionPattern = sourceUrlPattern(jurisdiction);
 
     const results = await this.db
       .select({
@@ -1271,7 +1287,7 @@ export class DefinitionsRepository extends BaseRepository {
     definitionsWithOccurrences: number;
     documentsWithOccurrences: number;
   }> {
-    const jurisdictionPattern = jurisdiction.toLowerCase() === 'ny' ? '%new-york%' : '%new-jersey%';
+    const jurisdictionPattern = sourceUrlPattern(jurisdiction);
 
     // Total links for this state
     const [linksResult] = await this.db
@@ -1334,7 +1350,7 @@ export class DefinitionsRepository extends BaseRepository {
   }> {
     const { jurisdiction, page, pageSize, reviewStatus, scopeLevel, definitionType, documentId, sortBy = 'document', sortOrder = 'asc', isCrossReference, inDefinitionsSection, scopeText, scopeRelation, scopeMismatch, termSearch, definitionId } = options;
     const offset = (page - 1) * pageSize;
-    const jurisdictionPattern = jurisdiction.toLowerCase() === 'ny' ? '%new-york%' : '%new-jersey%';
+    const jurisdictionPattern = sourceUrlPattern(jurisdiction);
 
     const conditions: ReturnType<typeof eq>[] = [like(definitions.url, jurisdictionPattern)];
 
@@ -1568,7 +1584,7 @@ export class DefinitionsRepository extends BaseRepository {
    * Get unique scope text values for filter dropdown
    */
   async getUniqueScopeTexts(jurisdiction: JurisdictionCode): Promise<string[]> {
-    const jurisdictionPattern = jurisdiction.toLowerCase() === 'ny' ? '%new-york%' : '%new-jersey%';
+    const jurisdictionPattern = sourceUrlPattern(jurisdiction);
 
     const results = await this.db
       .selectDistinct({ scope: definitions.scope })
@@ -1848,7 +1864,7 @@ export class DefinitionsRepository extends BaseRepository {
     falsePositive: number;
     total: number;
   }> {
-    const jurisdictionPattern = jurisdiction.toLowerCase() === 'ny' ? '%new-york%' : '%new-jersey%';
+    const jurisdictionPattern = sourceUrlPattern(jurisdiction);
 
     const results = await this.db
       .select({
@@ -1890,7 +1906,7 @@ export class DefinitionsRepository extends BaseRepository {
     pageSize: number;
     totalPages: number;
   }> {
-    const jurisdictionPattern = jurisdiction.toLowerCase() === 'ny' ? '%new-york%' : '%new-jersey%';
+    const jurisdictionPattern = sourceUrlPattern(jurisdiction);
     const offset = (page - 1) * pageSize;
 
     const whereClause = and(
@@ -2046,7 +2062,7 @@ export class DefinitionsRepository extends BaseRepository {
    * Only counts definitions that have been reviewed (not 'unreviewed').
    */
   async getDeveloperStatusCounts(jurisdiction: JurisdictionCode): Promise<DefinitionDeveloperStatusCounts> {
-    const jurisdictionPattern = jurisdiction.toLowerCase() === 'ny' ? '%new-york%' : '%new-jersey%';
+    const jurisdictionPattern = sourceUrlPattern(jurisdiction);
 
     // Base condition: reviewed definitions only
     const reviewedCondition = and(
@@ -2113,7 +2129,7 @@ export class DefinitionsRepository extends BaseRepository {
       sortOrder = 'desc',
     } = options;
 
-    const jurisdictionPattern = jurisdiction.toLowerCase() === 'ny' ? '%new-york%' : '%new-jersey%';
+    const jurisdictionPattern = sourceUrlPattern(jurisdiction);
     const offset = (page - 1) * pageSize;
 
     // Build conditions: reviewed definitions only
@@ -2295,7 +2311,7 @@ export class DefinitionsRepository extends BaseRepository {
     }
   ): Promise<PaginatedDefinitionsResult> {
     const { page, pageSize, reviewerName } = options;
-    const jurisdictionPattern = jurisdiction.toLowerCase() === 'ny' ? '%new-york%' : '%new-jersey%';
+    const jurisdictionPattern = sourceUrlPattern(jurisdiction);
     const offset = (page - 1) * pageSize;
 
     const conditions = [
@@ -2435,7 +2451,7 @@ export class DefinitionsRepository extends BaseRepository {
     jurisdiction: JurisdictionCode,
     reviewerName?: string
   ): Promise<{ total: number; forReviewer: number }> {
-    const jurisdictionPattern = jurisdiction.toLowerCase() === 'ny' ? '%new-york%' : '%new-jersey%';
+    const jurisdictionPattern = sourceUrlPattern(jurisdiction);
 
     const baseCondition = and(
       like(definitions.url, jurisdictionPattern),
@@ -2486,7 +2502,7 @@ export class DefinitionsRepository extends BaseRepository {
       falsePositive: number;
     };
   }> {
-    const jurisdictionPattern = jurisdiction.toLowerCase() === 'ny' ? '%new-york%' : '%new-jersey%';
+    const jurisdictionPattern = sourceUrlPattern(jurisdiction);
     const jurisdictionCondition = like(definitions.url, jurisdictionPattern);
 
     // Get total and unique terms
@@ -2659,7 +2675,7 @@ export class DefinitionsRepository extends BaseRepository {
     limit: number = 500,
     titleFilter?: string
   ): Promise<DefinitionEdge[]> {
-    const jurisdictionPattern = jurisdiction.toLowerCase() === 'ny' ? '%new-york%' : '%new-jersey%';
+    const jurisdictionPattern = sourceUrlPattern(jurisdiction);
     const isNY = jurisdiction.toLowerCase() === 'ny';
 
     // Create aliases for self-join
@@ -2857,7 +2873,7 @@ export class DefinitionsRepository extends BaseRepository {
     limit: number = 20,
     titleFilter?: string
   ): Promise<DefinitionHub[]> {
-    const jurisdictionPattern = jurisdiction.toLowerCase() === 'ny' ? '%new-york%' : '%new-jersey%';
+    const jurisdictionPattern = sourceUrlPattern(jurisdiction);
     const isNY = jurisdiction.toLowerCase() === 'ny';
 
     // Build conditions
@@ -2943,7 +2959,7 @@ export class DefinitionsRepository extends BaseRepository {
    * @param jurisdiction - JurisdictionCode ('NY' or 'NJ')
    */
   async getScopeLevelFlows(jurisdiction: JurisdictionCode): Promise<ScopeLevelFlow[]> {
-    const jurisdictionPattern = jurisdiction.toLowerCase() === 'ny' ? '%new-york%' : '%new-jersey%';
+    const jurisdictionPattern = sourceUrlPattern(jurisdiction);
 
     // For each definition, get its source scope level and compare with occurrence doc levels
     // This shows how definitions at one level are used in documents at another level
@@ -2980,7 +2996,7 @@ export class DefinitionsRepository extends BaseRepository {
    * @param limit - Max definitions per section (default 10)
    */
   async getDefinitionHierarchy(jurisdiction: JurisdictionCode, limit: number = 10): Promise<DefinitionHierarchyNode> {
-    const jurisdictionPattern = jurisdiction.toLowerCase() === 'ny' ? '%new-york%' : '%new-jersey%';
+    const jurisdictionPattern = sourceUrlPattern(jurisdiction);
     const isNY = jurisdiction.toLowerCase() === 'ny';
 
     // Get definitions with their document hierarchy info
@@ -3081,7 +3097,7 @@ export class DefinitionsRepository extends BaseRepository {
    * @param jurisdiction - JurisdictionCode ('NY' or 'NJ')
    */
   async getAvailableTitles(jurisdiction: JurisdictionCode): Promise<string[]> {
-    const jurisdictionPattern = jurisdiction.toLowerCase() === 'ny' ? '%new-york%' : '%new-jersey%';
+    const jurisdictionPattern = sourceUrlPattern(jurisdiction);
     const isNY = jurisdiction.toLowerCase() === 'ny';
 
     const titleColumn = isNY ? regulatoryDocuments.nycrrTitle : regulatoryDocuments.njacTitle;

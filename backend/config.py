@@ -31,6 +31,12 @@ NJ_INDIVIDUAL_REGULATIONS_DIR = DATA_DIR / 'nj_individual_regulations'
 NJ_REGULATIONS_CACHE_FILE = DATA_DIR / 'nj_regulations_from_cache.json'
 NJ_REGULATIONS_COMPLETE_FILE = DATA_DIR / 'nj_regulations_complete.json'
 
+# Common data files - Maryland Regulations (COMAR)
+MD_SCRAPED_DATA_DIR = DATA_DIR / 'md_scraped_data'
+MD_INDIVIDUAL_REGULATIONS_DIR = DATA_DIR / 'md_individual_regulations'
+MD_REGULATIONS_CACHE_FILE = DATA_DIR / 'md_regulations_from_cache.json'
+MD_REGULATIONS_COMPLETE_FILE = DATA_DIR / 'md_regulations_complete.json'
+
 # Common data files - New Jersey Statutes
 NJ_STATUTES_INPUT_FILE = PROJECT_ROOT / 'STATUTES-TEXT' / 'STATUTES.TXT'
 NJ_STATUTES_OUTPUT_DIR = DATA_DIR / 'nj_statutes'
@@ -69,6 +75,8 @@ HIERARCHY_ORDER = {
     "NJ": ["part", "subchapter", "chapter", "subtitle", "title"],
     # RCNY: section → chapter → title
     "NYC": ["chapter", "title"],
+    # COMAR: section (regulation) → chapter → subtitle → part (Title 26 only) → title
+    "MD": ["chapter", "subtitle", "part", "title"],
 }
 
 

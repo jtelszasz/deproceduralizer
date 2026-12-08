@@ -16,6 +16,7 @@ from html import escape
 from pydantic import BaseModel
 
 from lib.db import get_db_connection
+from lib.prompt_context import render_jurisdiction_context
 from lib.llm import get_async_anthropic_client, call_llm_parse_async, DEFAULT_MODEL
 from lib.batch import format_batch_request, BatchManager, parse_batch_result_tool_use
 from config import OUTPUTS_DIR
@@ -227,8 +228,9 @@ class BasePatternSearcher(ABC):
         )
 
         prompt_config = self.issue_config.prompt
-        system_prompt = prompt_config.get('system')
-        template = prompt_config.get('template', '')
+        jurisdiction = self.state_config.jurisdiction_code
+        system_prompt = render_jurisdiction_context(prompt_config.get('system'), jurisdiction)
+        template = render_jurisdiction_context(prompt_config.get('template', ''), jurisdiction)
 
         # Use full content for small docs, windowed content for large docs
         full_content = match.get('full_content') or match['context']

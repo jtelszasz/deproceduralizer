@@ -1,0 +1,254 @@
+# =============================================================================
+# Jurisdiction Context: per-jurisdiction legal facts inserted into prompts
+# =============================================================================
+#
+# Prompts reference these values with placeholders, e.g. {criminal_records_law}.
+# backend/lib/prompt_context.py fills them in for the jurisdiction being analyzed
+# (compliance searcher, fines scanner/extraction, IBR scanner, research pipeline
+# issue blocks, Barrier tournament).
+#
+# Keys missing from a jurisdiction fall back to `_default`, which is written to
+# avoid asserting a specific statute. Values may use {jurisdiction_full_name}.
+# A derived {jurisdiction_full_name_upper} is also available.
+#
+# NY and NYC carry the exact wording the prompts used before this file existed,
+# so NY/NYC prompt output is unchanged. NYC regulations are subject to NY State law.
+#
+# Maryland sources (verified 2026-12-07 against mgaleg.maryland.gov 2026RS Statute_Web):
+#   - State Government Article § 18-214 (remote notarial acts; Ch. 407, 2019, eff. Oct 1, 2020)
+#   - Criminal Procedure Article § 1-209 (occupational licenses and prior convictions)
+#   - State Government Article § 10-1103 (equal access for limited English proficiency)
+
+updated_at: "2026-12-07"
+
+_default:
+  jurisdiction_short: "the state"
+  regulation_code_name: "administrative code"
+  statute_examples: "(e.g., the enabling statute cited in the regulation)"
+  agency_level_hint: |-
+    Most state regulatory agencies are "state".
+  criminal_history_corpus_note: >-
+    Blanket disqualification without an individualized assessment creates barriers to
+    employment and licensing.
+  moral_character_corpus_note: >-
+    Such standards create unchecked discretion that disproportionately affects people with
+    criminal histories, immigrants, and other marginalized communities.
+  language_access_summary: >-
+    Agencies that receive federal funds must take reasonable steps to provide meaningful
+    access for Limited English Proficiency (LEP) individuals under Title VI, and many states
+    have their own language access requirements. Regulations that mandate English-only
+    submissions without translation provisions may conflict with these obligations and
+    create barriers for LEP communities.
+  remote_notarization_context: |-
+    JURISDICTION CONTEXT: Many states, including {jurisdiction_full_name} if its law
+    provides for it, authorize remote online notarization (RON) using audio-video
+    technology. Do not assume a specific statute you cannot verify. If the regulation
+    requires in-person notarization and RON appears to be available, treat the absence
+    of a RON alternative as a modernization gap. If the regulation explicitly permits
+    remote notarization, the burden is significantly reduced.
+  criminal_records_law: "fair-chance licensing law"
+  criminal_records_context: |-
+    Many states require licensing agencies to make an individualized assessment
+    before denying a license or benefit based on criminal history, weighing factors
+    such as the nature and seriousness of the offense, time elapsed, age at the time
+    of the offense, rehabilitation evidence, and the relationship between the offense
+    and the license or position. Do not cite a specific {jurisdiction_full_name}
+    statute unless the regulation text or context names one.
+
+    Regulations that impose automatic disqualification or give no individualized
+    assessment framework create barriers to employment and licensing for people with
+    criminal histories.
+  moral_character_context: |-
+    Many states require licensing agencies to apply an individualized, multi-factor
+    assessment (the specific offense, time elapsed, age at offense, seriousness,
+    rehabilitation evidence, and the relationship between the offense and the
+    license/benefit sought) before denying a license or benefit based on criminal
+    history or moral character. Do not cite a specific {jurisdiction_full_name}
+    statute unless the regulation text or context names one.
+  language_access_context: |-
+    Agencies that receive federal funds must take reasonable steps to provide
+    meaningful access for Limited English Proficiency (LEP) individuals under
+    Title VI of the Civil Rights Act, and many states have their own language
+    access requirements. Regulations that mandate English-only submissions without
+    translation provisions may conflict with these obligations and create barriers
+    for LEP communities.
+
+NY:
+  jurisdiction_full_name: "New York State"
+  jurisdiction_short: "NY"
+  regulation_code_name: "NYCRR"
+  statute_examples: "(e.g., Social Services Law, Education Law)"
+  agency_level_hint: |-
+    Most NY regulatory agencies are "state".
+  criminal_history_corpus_note: >-
+    Approximately 88% of NY regulations mentioning felony convictions lack the required
+    multi-factor individualized assessment, creating blanket barriers to employment and
+    licensing that violate state policy.
+  moral_character_corpus_note: >-
+    Approximately 96% of NY regulations using this language omit the required multi-factor
+    evaluation, creating unchecked discretion that disproportionately affects people with
+    criminal histories, immigrants, and other marginalized communities.
+  language_access_summary: >-
+    NY Executive Order 26 requires state agencies to provide language access services for
+    Limited English Proficiency (LEP) populations. Regulations that mandate English-only
+    submissions without translation provisions may violate this requirement and create
+    barriers for LEP communities.
+  remote_notarization_context: |-
+    IMPORTANT NY CONTEXT: New York authorized Remote Online Notarization (RON) effective
+    January 31, 2023 under Executive Law §135-c. RON allows notarization via audio-video
+    technology without physical presence. If a NY regulation requires notarization but does
+    not mention RON as an alternative, this is a modernization gap — the regulation should
+    be updated to reference RON availability. However, if the regulation explicitly permits
+    RON or "remote notarization", the burden is significantly reduced.
+  criminal_records_law: "Article 23-A"
+  criminal_records_context: |-
+    New York's Article 23-A (Correction Law §§750-755) prohibits blanket disqualification
+    based on criminal history and requires a multi-factor balancing test. The factors include:
+    (1) the public policy of encouraging employment of persons with criminal records,
+    (2) the specific duties of the license/position, (3) bearing of the offense on fitness,
+    (4) time elapsed since the offense, (5) age at time of offense, (6) seriousness of offense,
+    (7) rehabilitation information, and (8) the employer/agency's legitimate interest.
+
+    Regulations that impose automatic disqualification or fail to reference the Article 23-A
+    balancing test create illegal barriers to employment and licensing for people with
+    criminal histories.
+  moral_character_context: |-
+    New York's Article 23-A (Correction Law §§750-755) requires agencies to apply a
+    multi-factor balancing test before denying a license or benefit based on criminal
+    history or moral character. The factors include: the specific offense, time elapsed,
+    age at offense, seriousness, rehabilitation evidence, and the relationship between
+    the offense and the license/benefit sought.
+  language_access_context: |-
+    NY Executive Order 26 requires state agencies to provide language
+    access services for Limited English Proficiency (LEP) populations.
+    Regulations that mandate English-only submissions without translation
+    provisions may violate this requirement and create barriers for LEP
+    communities.
+
+NYC:
+  # NYC regulations are subject to New York State law; same legal context as NY.
+  jurisdiction_full_name: "New York State"
+  jurisdiction_short: "NY"
+  regulation_code_name: "RCNY"
+  statute_examples: "(e.g., NYC Charter, Administrative Code, Social Services Law)"
+  agency_level_hint: |-
+    Most NY regulatory agencies are "state".
+  criminal_history_corpus_note: >-
+    Approximately 88% of NY regulations mentioning felony convictions lack the required
+    multi-factor individualized assessment, creating blanket barriers to employment and
+    licensing that violate state policy.
+  moral_character_corpus_note: >-
+    Approximately 96% of NY regulations using this language omit the required multi-factor
+    evaluation, creating unchecked discretion that disproportionately affects people with
+    criminal histories, immigrants, and other marginalized communities.
+  language_access_summary: >-
+    NY Executive Order 26 requires state agencies to provide language access services for
+    Limited English Proficiency (LEP) populations. Regulations that mandate English-only
+    submissions without translation provisions may violate this requirement and create
+    barriers for LEP communities.
+  remote_notarization_context: |-
+    IMPORTANT NY CONTEXT: New York authorized Remote Online Notarization (RON) effective
+    January 31, 2023 under Executive Law §135-c. RON allows notarization via audio-video
+    technology without physical presence. If a NY regulation requires notarization but does
+    not mention RON as an alternative, this is a modernization gap — the regulation should
+    be updated to reference RON availability. However, if the regulation explicitly permits
+    RON or "remote notarization", the burden is significantly reduced.
+  criminal_records_law: "Article 23-A"
+  criminal_records_context: |-
+    New York's Article 23-A (Correction Law §§750-755) prohibits blanket disqualification
+    based on criminal history and requires a multi-factor balancing test. The factors include:
+    (1) the public policy of encouraging employment of persons with criminal records,
+    (2) the specific duties of the license/position, (3) bearing of the offense on fitness,
+    (4) time elapsed since the offense, (5) age at time of offense, (6) seriousness of offense,
+    (7) rehabilitation information, and (8) the employer/agency's legitimate interest.
+
+    Regulations that impose automatic disqualification or fail to reference the Article 23-A
+    balancing test create illegal barriers to employment and licensing for people with
+    criminal histories.
+  moral_character_context: |-
+    New York's Article 23-A (Correction Law §§750-755) requires agencies to apply a
+    multi-factor balancing test before denying a license or benefit based on criminal
+    history or moral character. The factors include: the specific offense, time elapsed,
+    age at offense, seriousness, rehabilitation evidence, and the relationship between
+    the offense and the license/benefit sought.
+  language_access_context: |-
+    NY Executive Order 26 requires state agencies to provide language
+    access services for Limited English Proficiency (LEP) populations.
+    Regulations that mandate English-only submissions without translation
+    provisions may violate this requirement and create barriers for LEP
+    communities.
+
+NJ:
+  # No verified NJ-specific legal context yet; legal keys fall back to _default.
+  jurisdiction_full_name: "New Jersey"
+  jurisdiction_short: "NJ"
+  regulation_code_name: "N.J.A.C."
+  statute_examples: "(e.g., the N.J.S.A. title cited as authority)"
+  agency_level_hint: |-
+    Most NJ regulatory agencies are "state".
+
+MD:
+  jurisdiction_full_name: "Maryland"
+  jurisdiction_short: "Maryland"
+  regulation_code_name: "COMAR"
+  statute_examples: "(e.g., Housing and Community Development Article, Business Regulation Article, Public Safety Article)"
+  agency_level_hint: |-
+    Most Maryland regulatory agencies are "state".
+  language_access_summary: >-
+    Maryland State Government Article § 10-1103 requires covered State agencies to provide
+    equal access for Limited English Proficiency (LEP) individuals and to translate vital
+    documents into any language spoken by 3% of the population a local office serves.
+    Regulations that mandate English-only submissions without translation provisions may
+    conflict with this requirement and create barriers for LEP communities.
+  remote_notarization_context: |-
+    IMPORTANT MARYLAND CONTEXT: Maryland authorizes remote notarial acts under State
+    Government Article § 18-214 (Revised Uniform Law on Notarial Acts, in effect since
+    October 1, 2020). A Maryland notary may notarize for a remotely located individual
+    using audio-visual communication technology, with identity proofing and a recording
+    of the act. If a Maryland regulation requires notarization but does not mention
+    remote notarization as an alternative, this is a modernization gap — the regulation
+    should be updated to reference its availability. However, if the regulation explicitly
+    permits remote notarization, the burden is significantly reduced.
+  criminal_records_law: "Criminal Procedure § 1-209"
+  criminal_records_context: |-
+    Maryland Criminal Procedure Article § 1-209 states a policy of removing barriers for
+    nonviolent ex-offenders seeking occupational licenses. It applies to the Departments of
+    Agriculture, the Environment, Health, Human Services, Labor (which includes the
+    building-trade, home improvement, and real estate boards), and Public Safety and
+    Correctional Services. Those departments may not deny an occupational license or
+    certificate solely because of a prior conviction unless they find (1) a direct
+    relationship between the conviction and the license sought, or (2) an unreasonable
+    risk to property or to the safety or welfare of individuals or the public. In making
+    that finding they must consider: the State policy above; the specific duties of the
+    license; whether the conviction affects fitness to perform those duties; age at
+    conviction and time elapsed; seriousness of the offense; rehabilitation and good
+    conduct evidence; and the department's legitimate interest in protecting property
+    and safety. If 7 or more years have passed since the sentence was completed with no
+    new charges (other than minor traffic violations), the conviction alone may not be
+    the basis for denial. The section does not apply to crimes of violence, and the
+    7-year rule does not apply to offenses requiring sex offender registration.
+    For agencies outside these departments, § 1-209 does not apply directly; still flag
+    automatic disqualifications, but note that the statutory test may not bind that agency.
+
+    Regulations that impose automatic disqualification or fail to provide the § 1-209
+    individualized assessment create barriers to employment and licensing for people with
+    criminal histories.
+  moral_character_context: |-
+    Maryland Criminal Procedure Article § 1-209 bars the Departments of Agriculture, the
+    Environment, Health, Human Services, Labor, and Public Safety and Correctional Services
+    from denying an occupational license solely because of a prior conviction unless the
+    department finds a direct relationship to the license or an unreasonable risk, after
+    weighing the license duties, impact on fitness, age at conviction and time elapsed,
+    seriousness, rehabilitation evidence, and the public-safety interest. A conviction
+    7 or more years after completing the sentence (with no new charges) cannot alone
+    justify denial. When a "good moral character" standard can be failed on the basis of
+    criminal history, the regulation should reflect these factors.
+  language_access_context: |-
+    Maryland State Government Article § 10-1103 requires covered State departments,
+    agencies, and programs to take reasonable steps to provide equal access to public
+    services for individuals with Limited English Proficiency (LEP), including oral,
+    written, and sign language services, and to translate vital documents ordinarily
+    provided to the public into any language spoken by an LEP population that is 3% of
+    the population served by a local office. Regulations that mandate English-only
+    submissions without translation provisions may conflict with this requirement and
+    create barriers for LEP communities.

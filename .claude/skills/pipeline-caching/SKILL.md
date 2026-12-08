@@ -27,6 +27,7 @@ Everything in Layer 2 must be deterministic and shared. If content varies per do
 - Merged sibling summaries (proactive keyword-matched enrichment)
 - Full definitions with text (scope-inherited, shared at subchapter level)
 - Ancestor summaries from proactive context
+- Jurisdiction legal context from `prompts/jurisdiction_context.yaml` (filled by `lib/prompt_context.py`; constant per jurisdiction, and a subchapter never spans jurisdictions)
 
 **MUST NOT go in Layer 2:**
 - Cross-reference summaries (each section has different outbound references)

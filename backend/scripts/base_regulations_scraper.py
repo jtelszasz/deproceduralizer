@@ -533,16 +533,16 @@ class BaseFullPipeline(ABC):
         start_time = time.time()
 
         print("\n[4.1] Migrating regulations to database...")
-        migrated = migrate_regulations_to_db(self.state_code)
+        migrated = migrate_regulations_to_db(self.state_code, reg_dir=self.individual_dir)
         if migrated == 0:
             print("WARNING: No regulations migrated")
             return False
 
         print("\n[4.2] Populating parent IDs...")
-        populate_parent_ids(self.state_code)
+        populate_parent_ids(self.state_code, reg_dir=self.individual_dir)
 
         print("\n[4.3] Cleaning up stale documents...")
-        cleanup_stale_documents(self.state_code)
+        cleanup_stale_documents(self.state_code, reg_dir=self.individual_dir)
 
         print("\n[4.4] Refreshing hierarchy stats...")
         conn = get_db_connection()

@@ -77,6 +77,10 @@
   --color-state-nyc-accent: #059669;
   --color-state-nyc-bg: rgba(5, 150, 105, 0.05);
   --color-state-nyc-border: rgba(5, 150, 105, 0.15);
+  /* Maryland */
+  --color-state-md-accent: #b91c1c;
+  --color-state-md-bg: rgba(185, 28, 28, 0.05);
+  --color-state-md-border: rgba(185, 28, 28, 0.15);
 
   /* ========================================
      TYPOGRAPHY TOKENS

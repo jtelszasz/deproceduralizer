@@ -15,9 +15,10 @@ import { ReviewForm } from './ReviewForm';
 import { DeveloperForm } from './DeveloperForm';
 import { BarrierReviewSummary } from './ReviewSummary';
 import type { BarrierCardProps } from './types';
+import { DEFAULT_JURISDICTION } from '@/types/state';
 
 export const BarrierCard = forwardRef<HTMLDivElement, BarrierCardProps>(
-  function BarrierCard({ issue, onUpdated, onCleared, state = 'ny', mode = 'review' }, ref) {
+  function BarrierCard({ issue, onUpdated, onCleared, state = DEFAULT_JURISDICTION, mode = 'review' }, ref) {
     const categoryLabel = BARRIER_CATEGORY_LABELS[issue.category] || formatLabel(issue.category);
     const isGuidance = issue.sourceType === 'guidance';
 

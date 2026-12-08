@@ -10,6 +10,8 @@ from pathlib import Path
 from typing import Any, Optional
 import yaml
 
+from lib.prompt_context import render_jurisdiction_context
+
 
 # Path to prompts directory (relative to this file)
 PROMPTS_DIR = Path(__file__).parent.parent.parent.parent / 'prompts'
@@ -318,6 +320,8 @@ def format_tier_prompt(
     tier: TierConfig,
     issue: IssueConfig,
     batch_context_vars: Optional[dict[str, Any]] = None,
+    *,
+    jurisdiction: Optional[str] = None,
     **document_vars: Any
 ) -> dict[str, str]:
     """
@@ -333,6 +337,9 @@ def format_tier_prompt(
         tier: The tier configuration
         issue: The issue configuration
         batch_context_vars: Variables for batch_context (subchapter-level, cacheable)
+        jurisdiction: Jurisdiction code used to fill legal-context placeholders from
+            prompts/jurisdiction_context.yaml (e.g. {criminal_records_law} in issue
+            configs). Empty/None falls back to DEFAULT_JURISDICTION, else NY.
         **document_vars: Variables for document_template (document-specific)
 
     Returns:
@@ -383,6 +390,11 @@ def format_tier_prompt(
         placeholder = '{' + key + '}'
         if placeholder in document_template:
             document_template = document_template.replace(placeholder, str(value))
+
+    # Jurisdiction legal context (constant per jurisdiction, so Layer 2/3 caching still holds)
+    issue_block = render_jurisdiction_context(issue_block, jurisdiction)
+    batch_context = render_jurisdiction_context(batch_context, jurisdiction)
+    document_template = render_jurisdiction_context(document_template, jurisdiction)
 
     # Combine for backward-compatible user prompt
     user_prompt = issue_block + batch_context + document_template

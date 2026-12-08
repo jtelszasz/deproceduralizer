@@ -48,6 +48,17 @@ python backend/scripts/ny_regulations_scraper.py
 - Progress tracked in `progress.json`, `failed_urls.json`, `scraped_from_urls.json`
 - Use `--fresh` to clear progress and start over
 
+For Maryland (COMAR), limited to housing and construction:
+```bash
+cd backend && python -m scripts.md_regulations_scraper --test -y --skip-db   # 100-page trial
+cd backend && python -m scripts.md_regulations_scraper -y                    # full scoped scrape + DB load
+```
+
+- Scrapes only the COMAR prefixes in `HOUSING_CONSTRUCTION_SCOPE` (~1,490 regulations across 40 title/subtitle/chapter prefixes)
+- Creates JSON cache in `data/md_scraped_data/`
+- Keeps only the version in effect today when Cornell lists "[Effective until …]" and "[Effective …]" versions of a regulation
+- Drops renumbered/repealed stub pages that have no regulation text
+
 For NJ statutes (separate from NJAC regulations):
 ```bash
 python backend/scripts/nj_statutes.py

@@ -3,7 +3,7 @@ import { FlaskConical, Scale } from 'lucide-react';
 import { Container } from '@/components/layout';
 import type { DashboardStats } from '@deproceduralizer/database';
 import type { JurisdictionCode } from '@/types/state';
-import { DEFAULT_JURISDICTION, VALID_JURISDICTIONS } from '@/types/state';
+import { DEFAULT_JURISDICTION, ENABLED_JURISDICTIONS } from '@/types/state';
 
 interface HomeHeroProps {
   stats: DashboardStats;
@@ -17,6 +17,7 @@ const jurisdictionPills: Record<JurisdictionCode, { abbrev: string; textColor: s
   ny: { abbrev: 'NY', textColor: 'text-[var(--color-state-ny-accent)]', bgColor: 'bg-[var(--color-state-ny-bg)]' },
   nj: { abbrev: 'NJ', textColor: 'text-[var(--color-state-nj-accent)]', bgColor: 'bg-[var(--color-state-nj-bg)]' },
   nyc: { abbrev: 'NYC', textColor: 'text-[var(--color-state-nyc-accent)]', bgColor: 'bg-[var(--color-state-nyc-bg)]' },
+  md: { abbrev: 'MD', textColor: 'text-[var(--color-state-md-accent)]', bgColor: 'bg-[var(--color-state-md-bg)]' },
 };
 
 export function HomeHero({ stats, stateStats, guidanceTotal, barrierTotal, barrierUnreviewed }: HomeHeroProps) {
@@ -79,7 +80,7 @@ export function HomeHero({ stats, stateStats, guidanceTotal, barrierTotal, barri
           </div>
 
           <div className="flex items-center gap-2">
-            {VALID_JURISDICTIONS.map((j) => {
+            {ENABLED_JURISDICTIONS.map((j) => {
               const pill = jurisdictionPills[j];
               const count = stateStats[j]?.totalDocuments ?? 0;
               return (

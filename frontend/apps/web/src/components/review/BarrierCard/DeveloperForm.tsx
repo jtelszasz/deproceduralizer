@@ -7,8 +7,9 @@ import { CornellLink, ConfirmDialog } from '../shared';
 import { DEVELOPER_STATUSES, RESOLUTION_TYPES, DEVELOPERS } from '@/types/regulation';
 import { updateBarrierDeveloper, resetBarrierIssue } from '@/lib/actions/barrier';
 import type { DeveloperFormProps } from './types';
+import { DEFAULT_JURISDICTION } from '@/types/state';
 
-export function DeveloperForm({ issue, onUpdated, onCleared, state = 'ny' }: DeveloperFormProps) {
+export function DeveloperForm({ issue, onUpdated, onCleared, state = DEFAULT_JURISDICTION }: DeveloperFormProps) {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [showClearConfirm, setShowClearConfirm] = useState(false);

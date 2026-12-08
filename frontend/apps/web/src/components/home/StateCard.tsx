@@ -47,6 +47,14 @@ const jurisdictionInfo: Record<JurisdictionCode, {
     bgVar: '--color-state-nyc-bg',
     borderVar: '--color-state-nyc-border',
   },
+  md: {
+    name: 'Maryland',
+    fullName: 'Maryland State',
+    abbrev: 'MD',
+    accentVar: '--color-state-md-accent',
+    bgVar: '--color-state-md-bg',
+    borderVar: '--color-state-md-border',
+  },
 };
 
 interface ProgressBarProps {

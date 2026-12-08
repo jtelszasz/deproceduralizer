@@ -104,6 +104,12 @@ JURISDICTION_LOCATIONS = {
         "country": "US",
         "timezone": "America/New_York",
     },
+    "MD": {
+        "city": "Annapolis",
+        "region": "Maryland",
+        "country": "US",
+        "timezone": "America/New_York",
+    },
 }
 
 # Backward-compatible alias
@@ -140,5 +146,13 @@ JURISDICTION_METADATA = {
         "peer_label": "other major US cities (Chicago, Los Angeles, Philadelphia, etc.)",
         "executive_orders_label": "Mayoral executive orders",
         "laws_label": "NYC laws (Charter, Administrative Code)",
+    },
+    "MD": {
+        "jurisdiction_name": "Maryland",
+        "jurisdiction_type": "state",
+        "jurisdiction_label": "state",
+        "peer_label": "other states",
+        "executive_orders_label": "State executive orders",
+        "laws_label": "Maryland laws (Annotated Code of Maryland)",
     },
 }

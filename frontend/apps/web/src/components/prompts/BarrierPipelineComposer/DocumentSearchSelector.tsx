@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, useTransition } from 'react';
 import { Search, Loader2, FileText } from 'lucide-react';
 import { searchSectionsForComposer } from '@/lib/actions/barrier-prompt-composer';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
-import { VALID_JURISDICTIONS, JURISDICTION_CONFIG, DEFAULT_JURISDICTION } from '@/types/state';
+import { ENABLED_JURISDICTIONS, JURISDICTION_CONFIG, DEFAULT_JURISDICTION } from '@/types/state';
 import type { JurisdictionCode } from '@/types/state';
 import type { SectionSearchResult } from './types';
 
@@ -69,7 +69,7 @@ export function DocumentSearchSelector({
           Jurisdiction:
         </label>
         <div className="flex gap-1">
-          {VALID_JURISDICTIONS.map((j) => (
+          {ENABLED_JURISDICTIONS.map((j) => (
             <button
               key={j}
               onClick={() => {

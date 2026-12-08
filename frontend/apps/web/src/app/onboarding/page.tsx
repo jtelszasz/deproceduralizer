@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { DEFAULT_JURISDICTION, ENABLED_JURISDICTIONS, JURISDICTION_CONFIG } from '@/types/state';
 import { Container } from '@/components/layout/Container';
 import { PageHeader } from '@/components/layout/PageHeader';
 import {
@@ -30,8 +31,8 @@ const STEPS: OnboardingStep[] = [
     number: 1,
     title: 'Get Oriented — Analytics Dashboard',
     icon: BarChart3,
-    route: '/ny/analytics',
-    routeLabel: 'ny/analytics',
+    route: `/${DEFAULT_JURISDICTION}/analytics`,
+    routeLabel: `${DEFAULT_JURISDICTION}/analytics`,
     description: 'Start here to get the big picture before diving into details.',
     checklist: [
       'Browse the section type distribution — see how regulations are categorized',
@@ -45,8 +46,8 @@ const STEPS: OnboardingStep[] = [
     number: 2,
     title: 'Explore the Pipeline View',
     icon: FlaskConical,
-    route: '/ny/pipeline',
-    routeLabel: 'ny/pipeline',
+    route: `/${DEFAULT_JURISDICTION}/pipeline`,
+    routeLabel: `${DEFAULT_JURISDICTION}/pipeline`,
     description: 'This shows the research pipeline — the multi-stage AI analysis process.',
     checklist: [
       'Review the tier progression (Tier 1 filtering → Tier 2 classification → Tier 3 web search verification)',
@@ -60,15 +61,15 @@ const STEPS: OnboardingStep[] = [
     number: 3,
     title: 'Browse Regulatory Documents',
     icon: FolderTree,
-    route: '/ny',
-    routeLabel: 'ny',
+    route: `/${DEFAULT_JURISDICTION}`,
+    routeLabel: `${DEFAULT_JURISDICTION}`,
     description: 'Explore how regulations are structured and navigate the corpus.',
     checklist: [
       'Try the table view — filter by severity or issue types to see how regulations are tagged',
       'Try the browse view — navigate the hierarchy (Title → Chapter → Part → Section)',
       'Click into 2-3 individual regulations to see their detail pages — note summaries, definitions, and linked compliance issues',
-      'Check out the Glossary (ny/definitions) — see how defined terms are extracted and linked',
-      'Glance at Guidance Documents (ny/guidance) — sub-regulatory documents that interpret the regulations',
+      `Check out the Glossary (${DEFAULT_JURISDICTION}/definitions) — see how defined terms are extracted and linked`,
+      `Glance at Guidance Documents (${DEFAULT_JURISDICTION}/guidance) — sub-regulatory documents that interpret the regulations`,
     ],
     goal: 'Get comfortable navigating the regulatory corpus and understand how documents relate to each other.',
   },
@@ -92,8 +93,8 @@ const STEPS: OnboardingStep[] = [
     number: 5,
     title: 'Review Barrier Results',
     icon: ClipboardCheck,
-    route: '/ny/review',
-    routeLabel: 'ny/review → Barrier tab',
+    route: `/${DEFAULT_JURISDICTION}/review`,
+    routeLabel: `${DEFAULT_JURISDICTION}/review → Barrier tab`,
     description: 'The Barrier analysis uses a single enriched pass to categorize regulatory burden across 18 categories.',
     checklist: [
       'Browse through several Barrier results to see how regulations are categorized',
@@ -106,8 +107,8 @@ const STEPS: OnboardingStep[] = [
     number: 6,
     title: 'Review Compliance Issues (Main Review Work)',
     icon: CheckSquare,
-    route: '/ny/review',
-    routeLabel: 'ny/review → Compliance Issues tab',
+    route: `/${DEFAULT_JURISDICTION}/review`,
+    routeLabel: `${DEFAULT_JURISDICTION}/review → Compliance Issues tab`,
     description: 'This is where the core review work happens. You\'ll be validating AI findings.',
     checklist: [
       'Start in Suggestion Mode (default) — the AI groups related issues for efficient review',
@@ -122,8 +123,8 @@ const STEPS: OnboardingStep[] = [
     number: 7,
     title: 'Explore Other Review Tabs',
     icon: ClipboardCheck,
-    route: '/ny/review',
-    routeLabel: 'ny/review → other tabs',
+    route: `/${DEFAULT_JURISDICTION}/review`,
+    routeLabel: `${DEFAULT_JURISDICTION}/review → other tabs`,
     description: 'Explore the full scope of review work available.',
     checklist: [
       'Check the Definitions tab — review extracted regulatory definitions',
@@ -137,18 +138,18 @@ const TIPS = [
   { text: 'Trust your judgment — if the AI\'s classification doesn\'t match your reading of the regulation, that\'s valuable feedback' },
   { text: 'Context matters — click through to the full regulation to understand the broader context around a flagged section' },
   { text: 'We want feedback — if something in the app is confusing or could be better, say so in Slack. We\'re actively improving the tool' },
-  { text: 'Start with New York — NY has the most complete data. NJ and NYC are also available but may have less analysis coverage' },
+  { text: `Start with ${JURISDICTION_CONFIG[DEFAULT_JURISDICTION].name} — it is this deployment's default jurisdiction` },
 ];
 
 const QUICK_REFERENCE = [
-  { section: 'Analytics', route: '/ny/analytics', description: 'High-level stats and charts' },
-  { section: 'Pipeline', route: '/ny/pipeline', description: 'AI analysis progression and priority issues' },
-  { section: 'Table View', route: '/ny', description: 'Filterable list of all regulations' },
-  { section: 'Browse', route: '/ny/browse', description: 'Hierarchical navigation' },
-  { section: 'Glossary', route: '/ny/definitions', description: 'Extracted defined terms' },
-  { section: 'Guidance', route: '/ny/guidance', description: 'Sub-regulatory guidance documents' },
+  { section: 'Analytics', route: `/${DEFAULT_JURISDICTION}/analytics`, description: 'High-level stats and charts' },
+  { section: 'Pipeline', route: `/${DEFAULT_JURISDICTION}/pipeline`, description: 'AI analysis progression and priority issues' },
+  { section: 'Table View', route: `/${DEFAULT_JURISDICTION}`, description: 'Filterable list of all regulations' },
+  { section: 'Browse', route: `/${DEFAULT_JURISDICTION}/browse`, description: 'Hierarchical navigation' },
+  { section: 'Glossary', route: `/${DEFAULT_JURISDICTION}/definitions`, description: 'Extracted defined terms' },
+  { section: 'Guidance', route: `/${DEFAULT_JURISDICTION}/guidance`, description: 'Sub-regulatory guidance documents' },
   { section: 'Prompts', route: '/prompts', description: 'All AI prompts with feedback' },
-  { section: 'Review', route: '/ny/review', description: 'Review queues (compliance, barriers, definitions)' },
+  { section: 'Review', route: `/${DEFAULT_JURISDICTION}/review`, description: 'Review queues (compliance, barriers, definitions)' },
 ];
 
 export default function OnboardingPage() {
@@ -166,9 +167,10 @@ export default function OnboardingPage() {
             <BookOpen className="h-5 w-5 mt-0.5 text-[var(--color-primary)]" />
             <div>
               <p className="text-sm text-[var(--color-text-secondary)]">
-                This tool uses AI to scan 120,000+ regulatory sections across New York State, New Jersey,
-                and New York City to find procedural barriers, outdated requirements, and unnecessary
-                complexity buried in administrative codes. Your work reviewing and validating these
+                This tool uses AI to scan regulatory sections in{' '}
+                {ENABLED_JURISDICTIONS.map((j) => JURISDICTION_CONFIG[j].name).join(', ')} to find
+                procedural barriers, outdated requirements, and unnecessary complexity buried in
+                administrative codes. Your work reviewing and validating these
                 findings is critical.
               </p>
               <p className="text-sm text-[var(--color-text-secondary)] mt-2">

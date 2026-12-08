@@ -12,7 +12,7 @@ import {
 } from '@/components/ui';
 import { getJurisdictionFromPathname } from '@/hooks';
 import { NAV_ITEMS, getNavHref, isNavActive, NAV_GROUPS } from '@/lib/constants/navigation';
-import { VALID_JURISDICTIONS, JURISDICTION_CONFIG } from '@/types/state';
+import { ENABLED_JURISDICTIONS, JURISDICTION_CONFIG } from '@/types/state';
 
 interface MobileNavProps {
   isOpen: boolean;
@@ -52,7 +52,7 @@ export function MobileNav({ isOpen, onClose }: MobileNavProps) {
               Select State
             </p>
             <div className="flex gap-2">
-              {VALID_JURISDICTIONS.map((s) => (
+              {ENABLED_JURISDICTIONS.map((s) => (
                 <StateButton
                   key={s}
                   label={JURISDICTION_CONFIG[s].name}

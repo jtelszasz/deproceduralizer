@@ -27,6 +27,7 @@ load_dotenv(PROJECT_ROOT / '.env')
 
 from lib.db import get_db_connection
 from lib.jurisdictions import VALID_JURISDICTIONS_LOWER, get_title_agency_map
+from lib.prompt_context import render_jurisdiction_context
 from config import OUTPUTS_DIR
 
 from lib.batch import BatchManager
@@ -69,8 +70,9 @@ class FinesSearcher(BasePatternSearcher):
         )
 
         prompt_config = self.issue_config.prompt
-        system_prompt = prompt_config.get('system')
-        template = prompt_config.get('template', '')
+        jurisdiction = self.state_config.jurisdiction_code
+        system_prompt = render_jurisdiction_context(prompt_config.get('system'), jurisdiction)
+        template = render_jurisdiction_context(prompt_config.get('template', ''), jurisdiction)
 
         # Build document metadata
         metadata_parts = []

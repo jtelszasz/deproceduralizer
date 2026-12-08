@@ -47,19 +47,48 @@ export const JURISDICTION_CONFIG: Record<JurisdictionCode, JurisdictionConfig> =
     bgTint: 'rgba(5, 150, 105, 0.05)',
     regulationsLabel: 'NYC Regulations (RCNY)',
   },
+  md: {
+    name: 'Maryland',
+    abbrev: 'MD',
+    icon: '🦀',
+    accentColor: '#b91c1c', // red-700
+    bgTint: 'rgba(185, 28, 28, 0.05)',
+    regulationsLabel: 'MD State Regulations (COMAR)',
+  },
 } as const;
 
 /**
  * Type guard to check if a string is a valid jurisdiction code
  */
 export function isValidJurisdiction(jurisdiction: string): jurisdiction is JurisdictionCode {
-  return VALID_JURISDICTIONS.includes(jurisdiction as JurisdictionCode);
+  return VALID_JURISDICTIONS.some((code) => code === jurisdiction);
 }
 
 /**
- * Default jurisdiction when none is selected
+ * Jurisdictions shown in navigation, selectors, and the home dashboard.
+ * Set NEXT_PUBLIC_ENABLED_JURISDICTIONS (comma-separated, e.g. "md") to hide
+ * jurisdictions that have no data in this deployment. Defaults to all.
+ * Routes for hidden jurisdictions still resolve; they are just not listed.
  */
-export const DEFAULT_JURISDICTION: JurisdictionCode = 'ny';
+export const ENABLED_JURISDICTIONS: JurisdictionCode[] = (() => {
+  const configured = (process.env.NEXT_PUBLIC_ENABLED_JURISDICTIONS ?? '')
+    .split(',')
+    .map((code) => code.trim().toLowerCase())
+    .filter(isValidJurisdiction);
+  return configured.length > 0 ? configured : VALID_JURISDICTIONS;
+})();
+
+/**
+ * Default jurisdiction when none is selected.
+ * Set NEXT_PUBLIC_DEFAULT_JURISDICTION to override; falls back to the first
+ * enabled jurisdiction when the configured one is invalid or hidden.
+ */
+export const DEFAULT_JURISDICTION: JurisdictionCode = (() => {
+  const configured = (process.env.NEXT_PUBLIC_DEFAULT_JURISDICTION ?? 'ny').trim().toLowerCase();
+  return isValidJurisdiction(configured) && ENABLED_JURISDICTIONS.includes(configured)
+    ? configured
+    : ENABLED_JURISDICTIONS[0];
+})();
 
 /**
  * Get jurisdiction config with fallback to default jurisdiction
