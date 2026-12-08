@@ -236,12 +236,22 @@ def resolve_version(name: Optional[str], today: Optional[date] = None) -> tuple[
 
 
 def extract_content(soup: BeautifulSoup) -> str:
-    """Extract regulation text. Returns '' for stubs (renumbered/repealed pages with notes only)."""
+    """Extract page text.
+
+    Regulation pages: the regulation text, or '' for stubs (renumbered/repealed
+    pages with notes only). Container pages (title/part/subtitle/chapter): the
+    table of contents plus notes (effective dates, authority), which the
+    summarizer uses as the container's intro text.
+    """
     reg_content = soup.find('div', class_='statereg-text')
-    if not reg_content:
+    if reg_content:
+        convert_tables_to_markdown(reg_content)
+        return extract_text_smart(reg_content)
+
+    if parse_breadcrumb(soup)['hierarchy_level'] == 'section':
         return ""
-    convert_tables_to_markdown(reg_content)
-    return extract_text_smart(reg_content)
+    blocks = [soup.find('div', class_='toc'), soup.find('div', class_='statereg-notes')]
+    return "\n\n".join(extract_text_smart(b) for b in blocks if b)
 
 
 def build_record(url: str, soup: BeautifulSoup, content: str) -> Optional[Dict]:
@@ -250,7 +260,7 @@ def build_record(url: str, soup: BeautifulSoup, content: str) -> Optional[Dict]:
     if not hierarchy['comar_title']:
         return None  # Maryland index page or unrelated page
 
-    # Sections without regulation text are renumbered/repealed stubs; containers keep empty content
+    # Sections without regulation text are renumbered/repealed stubs
     if hierarchy['hierarchy_level'] == 'section' and not content:
         return None
 
