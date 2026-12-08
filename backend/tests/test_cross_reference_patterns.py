@@ -780,3 +780,40 @@ class TestNYStatutePatterns:
         matches = extract_all_matches(text)
         statutes = [m for m in matches if m.ref_type == RefType.NY_STATUTE]
         assert len(statutes) == 0
+
+
+class TestCOMARPatterns:
+    """Maryland COMAR full-form and short-form citations."""
+
+    def _of_type(self, text, ref_type):
+        return [m for m in extract_all_matches(text) if m.ref_type == ref_type]
+
+    @pytest.mark.parametrize("text,expected", [
+        ("as required by COMAR 09.12.51.04.", "COMAR 09.12.51.04"),
+        ("in accordance with COMAR 05.01.01;", "COMAR 05.01.01"),
+        ("under COMAR 05.01.01.02B(3), the", "COMAR 05.01.01.02"),
+        ("see COMAR 26.17.02.01-2 for", "COMAR 26.17.02.01-2"),
+        ("the provisions of COMAR 01.01, and", "COMAR 01.01"),
+    ])
+    def test_full_form_normalizes(self, text, expected):
+        matches = self._of_type(text, RefType.COMAR)
+        assert [m.normalized for m in matches] == [expected]
+
+    def test_full_form_requires_comar_prefix(self):
+        """Bare numbers like Executive Order 01.01.2019.02 are not COMAR citations."""
+        assert self._of_type("Executive Order 01.01.2019.02 applies.", RefType.COMAR) == []
+
+    @pytest.mark.parametrize("text,regulation", [
+        ("described in Regulation .04 of this chapter.", "04"),
+        ("under Regulation .04B(2) of this chapter", "04"),
+        ("in Regulation .05-1 of this chapter", "05-1"),
+    ])
+    def test_short_form(self, text, regulation):
+        matches = self._of_type(text, RefType.COMAR_SHORT_FORM)
+        assert len(matches) == 1
+        assert matches[0].components['regulation'] == regulation
+        assert matches[0].normalized == f".{regulation}"
+
+    def test_short_form_ignores_other_scopes(self):
+        """'of this subtitle' cannot be resolved without a chapter, so it is not captured."""
+        assert self._of_type("Regulation .04 of this subtitle", RefType.COMAR_SHORT_FORM) == []

@@ -6,8 +6,11 @@ Phase 1: FULL-FORM citations with explicit prefixes:
 - NJAC: "N.J.A.C. 8:43-1.2", "NJAC 8:43-1.2"
 - Same-section: "(a)(1) above", "subdivision (b) of this section"
 
+- COMAR: "COMAR 09.12.51.04", "COMAR 05.01.01"
+
 Phase 2: SHORT-FORM patterns (context-dependent):
 - NY: "section 505.14 of this Part", "section 52.13 of this Title"
+- MD: "Regulation .04 of this chapter"
 - These require source document context to resolve
 """
 
@@ -30,6 +33,8 @@ class RefType(Enum):
     FORM = "form"                     # Government form numbers like "OCFS-5019", "LDSS-2999"
     SSL = "ssl"                       # Social Services Law like "SSL § 366"
     NY_STATUTE = "ny_statute"         # Other NY statutes (PHL, FCA, Exec Law, etc.)
+    COMAR = "comar"                   # Code of Maryland Regulations (full-form)
+    COMAR_SHORT_FORM = "comar_short_form"  # MD short-form like "Regulation .04 of this chapter"
     # Note: SAME_SECTION captured for validation but filtered from final output
 
 
@@ -962,12 +967,94 @@ def parse_ny_statute_match(match: re.Match) -> Optional[PatternMatch]:
 
 
 # =============================================================================
+# COMAR PATTERNS (Maryland)
+# =============================================================================
+#
+# COMAR numbers are Title.Subtitle.Chapter.Regulation, two digits each; inserted
+# regulations add "-N" (e.g. 26.17.02.01-2).
+#
+# Full-form examples:
+#   "COMAR 09.12.51.04"       -> regulation
+#   "COMAR 05.01.01"          -> chapter
+#   "COMAR 05.02.04;"         -> chapter (trailing punctuation not captured)
+#   "COMAR 05.01.01.02B(3)"   -> regulation 05.01.01.02 (subsection dropped)
+#
+# Short-form example (resolved against the source document's chapter):
+#   "Regulation .04 of this chapter"
+#   "Regulation .04B(2) of this chapter"
+#
+# We normalize to: "COMAR {title}.{subtitle}.{chapter}[.{regulation}]"
+
+COMAR_PATTERN = re.compile(
+    r'''
+    COMAR\s+
+    (\d{2}\.\d{2}                          # (1) Title.Subtitle
+     (?:\.\d{2}                            # .Chapter
+      (?:\.\d{2}(?:-\d+)?)?                # .Regulation, optional -N insert
+     )?
+    )
+    (?!\d)
+    ''',
+    re.VERBOSE
+)
+
+
+def parse_comar_match(match: re.Match) -> Optional[PatternMatch]:
+    """Parse a COMAR regex match into structured data."""
+    number = match.group(1)
+
+    return PatternMatch(
+        ref_type=RefType.COMAR,
+        raw_text=match.group(0),
+        normalized=f"COMAR {number}",
+        start=match.start(),
+        end=match.end(),
+        components={
+            'number': number,
+            'state': 'MD'
+        }
+    )
+
+
+COMAR_SHORT_FORM_PATTERN = re.compile(
+    r'''
+    Regulation\s+
+    \.(\d{2}(?:-\d+)?)                     # (1) Regulation number, e.g. ".04"
+    (?:[A-Z](?:\(\d+\))*(?:\([a-z]\))*)?   # Optional section, e.g. "B(2)(a)"
+    \s+of\s+this\s+chapter
+    ''',
+    re.VERBOSE
+)
+
+
+def parse_comar_short_form_match(match: re.Match) -> Optional[PatternMatch]:
+    """Parse a COMAR short-form regex match into structured data."""
+    regulation = match.group(1)
+
+    return PatternMatch(
+        ref_type=RefType.COMAR_SHORT_FORM,
+        raw_text=match.group(0),
+        normalized=f".{regulation}",  # Combined with the source chapter at resolution
+        start=match.start(),
+        end=match.end(),
+        components={
+            'regulation': regulation,
+            'scope': 'chapter',
+            'state': 'MD',
+            'requires_context': True
+        }
+    )
+
+
+# =============================================================================
 # PATTERN REGISTRY
 # =============================================================================
 
 PATTERNS: List[Tuple[re.Pattern, callable]] = [
     (NYCRR_PATTERN, parse_nycrr_match),
     (NJAC_PATTERN, parse_njac_match),
+    (COMAR_PATTERN, parse_comar_match),
+    (COMAR_SHORT_FORM_PATTERN, parse_comar_short_form_match),
     (GUIDANCE_REF_PATTERN, parse_guidance_ref_match),
     (SSL_PATTERN, parse_ssl_match),
     (NY_STATUTE_PATTERN, parse_ny_statute_match),

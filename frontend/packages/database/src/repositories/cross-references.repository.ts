@@ -253,7 +253,7 @@ export interface CrossRefActiveFilters {
 }
 
 /** Allowlist of valid ref_type values for server-side validation */
-const VALID_REF_TYPES = new Set(['nycrr', 'njac', 'ny_short_form', 'same_section', 'guidance', 'form', 'ssl', 'ny_statute']);
+const VALID_REF_TYPES = new Set(['nycrr', 'njac', 'ny_short_form', 'same_section', 'guidance', 'form', 'ssl', 'ny_statute', 'comar', 'comar_short_form']);
 
 /** Shared filter condition builder for cross-reference queries */
 function buildCrossRefFilterConditions(options: {

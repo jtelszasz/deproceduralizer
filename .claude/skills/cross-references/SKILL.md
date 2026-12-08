@@ -30,6 +30,7 @@ python3 -m cross_references.run_extraction --state NJ --output db
 | NY           | 93,334     | 54,971   | 58.9%           |
 | NJ           | 83,853     | 83,826   | 100.0%          |
 | NYC          | 3,953      | 3,945    | 99.8%           |
+| MD           | 847        | 752      | 88.8%           |
 | **Total**    | **181,140**| **142,742** | **78.8%**    |
 
 ### By Reference Type
@@ -44,6 +45,10 @@ python3 -m cross_references.run_extraction --state NJ --output db
 | nycrr | 12,451 | 12,214 | 98.1% | Full-form NY citations |
 | ny_statute | 2,221 | 0 | 0.0% | Statute refs (e.g. `Education Law 3209`) — statutes not in DB |
 | ssl | 1,499 | 0 | 0.0% | Social Services Law refs — statutes not in DB |
+| comar_short_form | 467 | 465 | 99.6% | MD `Regulation .04 of this chapter`, resolved via source chapter |
+| comar | 378 | 285 | 75.4% | Full-form MD citations; all unresolved ones point outside the scraped housing/construction scope |
+
+MD counts are from the housing/construction-scoped scrape (Dec 2026); the totals row above predates it.
 
 **Regulation-to-regulation resolution remains ~99%+.** The overall rate is lower because newer ref types (`form`, `ny_statute`, `ssl`) reference entities outside the document DB and are extracted for display/informational purposes only.
 
@@ -81,7 +86,8 @@ Key columns:
 - `source_document_id` - Document containing the citation
 - `target_document_id` - Document being cited (NULL if unresolved)
 - `raw_text` - Original citation text
-- `ref_type` - nycrr, njac, ny_short_form, same_section, form, guidance, ny_statute, ssl
+- `ref_type` - nycrr, njac, ny_short_form, comar, comar_short_form, same_section, form, guidance, ny_statute, ssl
+- `source_jurisdiction` / `target_jurisdiction` - set by `db_writer.py` (target is NULL when unresolved)
 
 ### Frontend
 
@@ -132,6 +138,8 @@ This ensures citations to the original document resolve to the most current revi
 | NYCRR | `18 NYCRR 505.14` | Full-form NY citation |
 | NJAC | `N.J.A.C. 8:43-1.2` | Full-form NJ citation |
 | NY Short-form | `section 624.8 of this Part` | Requires source context |
+| COMAR | `COMAR 09.12.51.04`, `COMAR 05.01.01` | Full-form MD citation (regulation or chapter) |
+| COMAR Short-form | `Regulation .04 of this chapter` | Requires source context (`comar_chapter`) |
 | Same-section | `paragraph (a) of this section` | Internal reference |
 | Form | `LDSS-4013B` | Government form IDs (display only, not resolved) |
 | Guidance | `85 ADM-8`, `TSB-M-14(1.1)S` | Cross-refs between guidance documents |

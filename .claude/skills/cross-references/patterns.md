@@ -48,6 +48,28 @@
 
 **Resolution:** Requires source document context. Constructs full citation using source's `nycrr_title`.
 
+### COMAR (Full-form Maryland)
+
+**Pattern:** `COMAR {title}.{subtitle}[.{chapter}[.{regulation}]]`, two digits per level; inserted regulations add `-N`
+
+**Examples:**
+- `COMAR 09.12.51.04` — regulation
+- `COMAR 05.01.01` — chapter
+- `COMAR 05.01.01.02B(3)` — section letter and paragraph dropped → `COMAR 05.01.01.02`
+- `COMAR 26.17.02.01-2` — inserted regulation
+
+**Resolution:** Lookup keyed by `comar_section` (regulations) or `comar_chapter` (chapters).
+
+### COMAR Short-form
+
+**Pattern:** `Regulation .{NN}[§] of this chapter`
+
+**Examples:**
+- `Regulation .04 of this chapter`
+- `Regulation .04B(2) of this chapter`
+
+**Resolution:** Requires source document context. Builds `COMAR {source comar_chapter}.{NN}`. `of this subtitle` is not captured (no chapter to resolve against). `§B of this regulation` is an internal reference and is left to same-section handling.
+
 ### Same-section (Internal)
 
 **Pattern:** `paragraph/subdivision/subsection (X) of this section`
@@ -206,6 +228,12 @@ NY_SHORT_FORM_PATTERN = re.compile(
 2. Strip trailing letter: `N.J.A.C. 8:43-1.2a` → `N.J.A.C. 8:43-1.2`
 3. Strip (a) subsection
 4. Chapter level: `N.J.A.C. 8:43-1.2` → `N.J.A.C. 8:43`
+
+### COMAR Fallbacks
+1. Exact match: `COMAR 09.12.51.04` or `COMAR 09.12.51`
+2. Chapter level: `COMAR 09.12.51.04` → `COMAR 09.12.51`
+
+Short-form refs have no fallback: a missing regulation in the source chapter stays unresolved.
 
 ## Known Limitations
 

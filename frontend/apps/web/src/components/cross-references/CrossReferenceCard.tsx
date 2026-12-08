@@ -15,6 +15,8 @@ const REF_TYPE_LABELS: Record<string, { label: string; variant: 'default' | 'inf
   nycrr: { label: 'NYCRR', variant: 'info' },
   njac: { label: 'NJAC', variant: 'info' },
   ny_short_form: { label: 'Short-form', variant: 'default' },
+  comar: { label: 'COMAR', variant: 'info' },
+  comar_short_form: { label: 'Short-form', variant: 'default' },
   same_section: { label: 'Internal', variant: 'default' },
 };
 

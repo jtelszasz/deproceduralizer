@@ -303,7 +303,7 @@ python backend/scripts/batch_definitions.py process --batch-id <id>
 
 | Cost | Time |
 |------|------|
-| ~$ (Haiku) | Hours (batch queue, up to 24h) |
+| ~$ (`DEFAULT_MODEL` in `lib/llm.py`, currently Sonnet 4.6; MD housing scope ~$2-3) | Hours (batch queue, up to 24h) |
 
 ### Step 4: Link Definitions
 
@@ -326,15 +326,16 @@ python backend/scripts/backfill_definition_scope.py --state NY
 cd backend/scripts
 python3 -m cross_references.run_extraction --state NY --output db
 python3 -m cross_references.run_extraction --state NYC --output db   # RCNY → NYCRR links
+python3 -m cross_references.run_extraction --state MD --output db    # COMAR
 ```
 
 - Extracts internal citations between regulatory documents (e.g., "18 NYCRR 505.14", "section 624.8 of this Part")
 - Regex-based detection → resolution to target document IDs
-- Reference types: NYCRR, NJAC, NY short-form, same-section
+- Reference types: NYCRR, NJAC, NY short-form, COMAR, COMAR short-form (`Regulation .04 of this chapter`), same-section
 - NYC mode: scans RCNY text for NYCRR citations, resolves against NY regulation documents
 - Use `--limit 50` to test on a subset, `--dry-run` to preview without writing
 - Use `--output json` to save results to file instead of DB, `--output console` for quick summary
-- Can filter by title: `--title 18` (NYCRR title for NY, RCNY title for NYC)
+- Can filter by title: `--title 18` (NYCRR title for NY, RCNY title for NYC, COMAR title for MD)
 
 | Cost | Time |
 |------|------|
@@ -1073,7 +1074,7 @@ Approximate LLM costs per state (as of February 2025):
 
 | Step | Model | Est. Cost |
 |------|-------|-----------|
-| 3. Definitions | Claude Haiku | ~$10-20 |
+| 3. Definitions | Claude Sonnet 4.6 (`DEFAULT_MODEL`) | ~$10-20 |
 | 6. Summaries | Claude Haiku | ~$100 |
 | 8. Research Pipeline (full) | Claude Haiku/Sonnet | ~$50-60 (observed, per title) |
 | 9. IBR Scan | Claude Haiku | ~$5-10 |

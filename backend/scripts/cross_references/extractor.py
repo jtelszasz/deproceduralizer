@@ -47,6 +47,7 @@ class ExtractedReference:
     target_document_id: Optional[int] = None
     target_title: Optional[str] = None
     target_citation: Optional[str] = None
+    target_jurisdiction: Optional[str] = None
 
     @property
     def full_context(self) -> str:
@@ -68,6 +69,7 @@ class ExtractedReference:
             'target_document_id': self.target_document_id,
             'target_title': self.target_title,
             'target_citation': self.target_citation,
+            'target_jurisdiction': self.target_jurisdiction,
         }
 
 
@@ -84,6 +86,7 @@ class SourceDocContext:
     nycrr_section: Optional[str] = None
     njac_title: Optional[str] = None
     njac_chapter: Optional[str] = None
+    comar_chapter: Optional[str] = None
 
 
 @dataclass
@@ -108,6 +111,8 @@ class DocumentExtractionResult:
     ny_short_form_count: int = 0
     same_section_count: int = 0
     guidance_count: int = 0
+    comar_count: int = 0
+    comar_short_form_count: int = 0
 
     # After resolution
     resolved_count: int = 0
@@ -121,6 +126,8 @@ class DocumentExtractionResult:
         self.ny_short_form_count = sum(1 for r in self.references if r.ref_type == RefType.NY_SHORT_FORM)
         self.same_section_count = sum(1 for r in self.references if r.ref_type == RefType.SAME_SECTION)
         self.guidance_count = sum(1 for r in self.references if r.ref_type == RefType.GUIDANCE)
+        self.comar_count = sum(1 for r in self.references if r.ref_type == RefType.COMAR)
+        self.comar_short_form_count = sum(1 for r in self.references if r.ref_type == RefType.COMAR_SHORT_FORM)
         self.resolved_count = sum(1 for r in self.references if r.is_resolved)
         self.unresolved_count = self.total_count - self.resolved_count
 
@@ -138,6 +145,8 @@ class DocumentExtractionResult:
             'ny_short_form_count': self.ny_short_form_count,
             'same_section_count': self.same_section_count,
             'guidance_count': self.guidance_count,
+            'comar_count': self.comar_count,
+            'comar_short_form_count': self.comar_short_form_count,
             'resolved_count': self.resolved_count,
             'unresolved_count': self.unresolved_count,
             'references': [r.to_dict() for r in self.references],
@@ -255,6 +264,7 @@ class ReferenceExtractor:
                 - id, title, content, state, citation (required)
                 - nycrr_title, nycrr_part, nycrr_section (optional, for NY)
                 - njac_title, njac_chapter (optional, for NJ)
+                - comar_chapter (optional, for MD)
 
         Returns:
             List of DocumentExtractionResult objects
@@ -264,13 +274,14 @@ class ReferenceExtractor:
         for doc in documents:
             # Build source context from hierarchy columns if present
             source_context = None
-            if doc.get('nycrr_title') or doc.get('njac_title'):
+            if doc.get('nycrr_title') or doc.get('njac_title') or doc.get('comar_chapter'):
                 source_context = SourceDocContext(
                     nycrr_title=doc.get('nycrr_title'),
                     nycrr_part=doc.get('nycrr_part'),
                     nycrr_section=doc.get('nycrr_section'),
                     njac_title=doc.get('njac_title'),
                     njac_chapter=doc.get('njac_chapter'),
+                    comar_chapter=doc.get('comar_chapter'),
                 )
 
             result = self.extract(

@@ -303,7 +303,7 @@ export type CrossRefTableModeValue = (typeof CROSSREF_TABLE_MODE_VALUES)[number]
 export const CROSSREF_RESOLVED_VALUES = ['all', 'resolved', 'unresolved'] as const;
 export type CrossRefResolvedValue = (typeof CROSSREF_RESOLVED_VALUES)[number];
 
-export const CROSSREF_REF_TYPE_VALUES = ['all', 'njac', 'nycrr', 'ny_short_form', 'same_section', 'guidance', 'form', 'ssl', 'ny_statute'] as const;
+export const CROSSREF_REF_TYPE_VALUES = ['all', 'njac', 'nycrr', 'ny_short_form', 'same_section', 'guidance', 'form', 'ssl', 'ny_statute', 'comar', 'comar_short_form'] as const;
 export type CrossRefRefTypeValue = (typeof CROSSREF_REF_TYPE_VALUES)[number];
 
 export const CROSSREF_REF_TYPE_LABELS: Record<string, string> = {
@@ -315,6 +315,8 @@ export const CROSSREF_REF_TYPE_LABELS: Record<string, string> = {
   form: 'Form',
   ssl: 'SSL',
   ny_statute: 'NY Statute',
+  comar: 'COMAR',
+  comar_short_form: 'COMAR Short Form',
 };
 
 export const CROSSREF_SOURCE_TYPE_VALUES = ['all', 'regulation', 'guidance'] as const;

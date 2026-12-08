@@ -63,7 +63,7 @@ export type CrossReference = typeof crossReferences.$inferSelect;
 export type NewCrossReference = typeof crossReferences.$inferInsert;
 
 // Reference types
-export const REF_TYPES = ['nycrr', 'njac', 'ny_short_form', 'same_section'] as const;
+export const REF_TYPES = ['nycrr', 'njac', 'ny_short_form', 'same_section', 'comar', 'comar_short_form'] as const;
 export type RefType = typeof REF_TYPES[number];
 
 // Components stored in JSONB

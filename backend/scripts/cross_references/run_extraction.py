@@ -50,6 +50,10 @@ if not os.getenv("DATABASE_URL"):
 # DATABASE QUERIES
 # =============================================================================
 
+# Reference types that point at another regulation (and so can be resolved)
+RESOLVABLE_REF_TYPES = ('nycrr', 'njac', 'ny_short_form', 'comar', 'comar_short_form')
+
+
 def get_documents(
     jurisdiction: str,
     title: Optional[str] = None,
@@ -84,6 +88,9 @@ def get_documents(
         elif jurisdiction.upper() == 'NYC':
             conditions.append("rcny_title = %s")
             params.append(title)
+        elif jurisdiction.upper() == 'MD':
+            conditions.append("comar_title = %s")
+            params.append(title.zfill(2))
         else:  # NJ
             conditions.append("njac_title = %s")
             params.append(title)
@@ -102,7 +109,8 @@ def get_documents(
             nycrr_part,
             nycrr_section,
             njac_title,
-            njac_chapter
+            njac_chapter,
+            comar_chapter
         FROM regulatory_documents
         WHERE {where_clause}
         ORDER BY id
@@ -124,6 +132,7 @@ def get_documents(
             'nycrr_section': row[7],
             'njac_title': row[8],
             'njac_chapter': row[9],
+            'comar_chapter': row[10],
         }
         for row in rows
     ]
@@ -188,9 +197,11 @@ def output_console(results: List[DocumentExtractionResult]):
     njac_count = sum(r.njac_count for r in results)
     ny_short_form_count = sum(r.ny_short_form_count for r in results)
     same_section_count = sum(r.same_section_count for r in results)
+    comar_count = sum(r.comar_count for r in results)
+    comar_short_form_count = sum(r.comar_short_form_count for r in results)
 
     # Count resolvable refs (exclude same-section which are always "resolved")
-    resolvable_refs = nycrr_count + njac_count + ny_short_form_count
+    resolvable_refs = nycrr_count + njac_count + ny_short_form_count + comar_count + comar_short_form_count
     resolved_external = total_resolved - same_section_count
 
     print(f"\n{'=' * 60}")
@@ -202,6 +213,8 @@ def output_console(results: List[DocumentExtractionResult]):
     print(f"  - NYCRR (full-form): {nycrr_count}")
     print(f"  - NJAC (full-form): {njac_count}")
     print(f"  - NY short-form: {ny_short_form_count}")
+    print(f"  - COMAR (full-form): {comar_count}")
+    print(f"  - COMAR short-form: {comar_short_form_count}")
     print(f"  - Same-section (internal): {same_section_count}")
 
     if resolvable_refs > 0:
@@ -224,7 +237,7 @@ def output_console(results: List[DocumentExtractionResult]):
     unresolved_examples = []
     for r in results:
         for ref in r.references:
-            if not ref.is_resolved and ref.ref_type.value in ('nycrr', 'njac', 'ny_short_form'):
+            if not ref.is_resolved and ref.ref_type.value in RESOLVABLE_REF_TYPES:
                 unresolved_examples.append((ref.ref_type.value, ref.normalized_citation, ref.raw_text))
                 if len(unresolved_examples) >= 15:
                     break
@@ -246,7 +259,7 @@ def output_console(results: List[DocumentExtractionResult]):
     resolved_examples = []
     for r in results:
         for ref in r.references:
-            if ref.is_resolved and ref.target_document_id and ref.ref_type.value in ('nycrr', 'njac', 'ny_short_form'):
+            if ref.is_resolved and ref.target_document_id and ref.ref_type.value in RESOLVABLE_REF_TYPES:
                 resolved_examples.append((ref.ref_type.value, ref.normalized_citation, ref.raw_text, ref.target_document_id, ref.target_title))
                 if len(resolved_examples) >= 8:
                     break

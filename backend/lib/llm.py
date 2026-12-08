@@ -3,7 +3,6 @@ LLM client factories, structured output parsing (sync + async), and observabilit
 """
 
 import asyncio
-import os
 import time
 from typing import Optional, Type, Any, Dict, TYPE_CHECKING
 
@@ -24,13 +23,13 @@ def get_anthropic_client(api_key: Optional[str] = None) -> anthropic.Anthropic:
     Create Anthropic client (sync).
 
     Args:
-        api_key: API key (default: ANTHROPIC_API_KEY env var)
+        api_key: API key. When omitted, the SDK resolves credentials itself:
+            ANTHROPIC_API_KEY, then the active `ant auth` profile.
 
     Returns:
         Anthropic client instance
     """
-    if api_key is None:
-        api_key = os.getenv("ANTHROPIC_API_KEY")
+    api_key = api_key or None  # "" would block the SDK's own credential lookup
     return anthropic.Anthropic(api_key=api_key)
 
 
@@ -39,13 +38,13 @@ def get_async_anthropic_client(api_key: Optional[str] = None) -> anthropic.Async
     Create AsyncAnthropic client (async).
 
     Args:
-        api_key: API key (default: ANTHROPIC_API_KEY env var)
+        api_key: API key. When omitted, the SDK resolves credentials itself:
+            ANTHROPIC_API_KEY, then the active `ant auth` profile.
 
     Returns:
         AsyncAnthropic client instance
     """
-    if api_key is None:
-        api_key = os.getenv("ANTHROPIC_API_KEY")
+    api_key = api_key or None  # "" would block the SDK's own credential lookup
     # Set timeout to avoid streaming requirement for operations under 10 minutes
     # See: https://github.com/anthropics/anthropic-sdk-python#long-requests
     return anthropic.AsyncAnthropic(

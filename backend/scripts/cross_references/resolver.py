@@ -13,6 +13,7 @@ RESOLUTION STRATEGY:
 FALLBACK STRATEGIES:
 - NYCRR: Try stripping (a)(1) subsection, try Part-level match
 - NJAC: Try stripping trailing letter, try without subsection
+- COMAR: Try chapter-level match
 """
 
 import re
@@ -36,6 +37,7 @@ class ResolvedTarget:
     title: str
     citation: Optional[str]
     hierarchy_level: Optional[str]
+    jurisdiction: Optional[str] = None
 
 
 class ReferenceResolver:
@@ -56,6 +58,7 @@ class ReferenceResolver:
         # Caches: citation_string -> ResolvedTarget
         self.nycrr_cache: Dict[str, ResolvedTarget] = {}
         self.njac_cache: Dict[str, ResolvedTarget] = {}
+        self.comar_cache: Dict[str, ResolvedTarget] = {}
 
         self._build_caches()
 
@@ -63,9 +66,10 @@ class ReferenceResolver:
         """
         Build in-memory caches for fast citation lookup.
 
-        We build two separate caches:
+        We build three separate caches:
         1. NYCRR: keyed by "{title} NYCRR {section}" format
         2. NJAC: keyed by "N.J.A.C. {title}:{chapter}-{section}" format
+        3. COMAR: keyed by "COMAR {title}.{subtitle}.{chapter}[.{regulation}]" format
         """
         print("Building citation lookup caches...")
 
@@ -93,7 +97,8 @@ class ReferenceResolver:
                 document_id=doc_id,
                 title=title or "",
                 citation=citation,
-                hierarchy_level=level
+                hierarchy_level=level,
+                jurisdiction='NY'
             )
 
             # Primary key: "{title} NYCRR {section}"
@@ -135,7 +140,8 @@ class ReferenceResolver:
                 document_id=doc_id,
                 title=title or "",
                 citation=citation,
-                hierarchy_level=level
+                hierarchy_level=level,
+                jurisdiction='NJ'
             )
 
             # Primary key: use citation column directly (e.g., "N.J.A.C. 19:42A-1.1")
@@ -149,6 +155,37 @@ class ReferenceResolver:
                 self.njac_cache[chapter_key] = target
 
         print(f"  NJAC cache: {len(self.njac_cache)} entries")
+
+        # COMAR cache (Maryland): regulations and chapters
+        cursor = self.conn.execute("""
+            SELECT
+                id,
+                title,
+                citation,
+                hierarchy_level,
+                comar_chapter,
+                comar_section
+            FROM regulatory_documents
+            WHERE jurisdiction = 'MD'
+              AND hierarchy_level IN ('chapter', 'section')
+              AND comar_chapter IS NOT NULL
+        """)
+
+        for row in cursor:
+            doc_id, title, citation, level, comar_chapter, comar_section = row
+
+            target = ResolvedTarget(
+                document_id=doc_id,
+                title=title or "",
+                citation=citation,
+                hierarchy_level=level,
+                jurisdiction='MD'
+            )
+
+            key = f"COMAR {comar_section if level == 'section' else comar_chapter}"
+            self.comar_cache[key] = target
+
+        print(f"  COMAR cache: {len(self.comar_cache)} entries")
         print()
 
     def resolve(
@@ -174,6 +211,10 @@ class ReferenceResolver:
             target = self._resolve_njac(ref.normalized_citation)
         elif ref.ref_type == RefType.NY_SHORT_FORM:
             target = self._resolve_ny_short_form(ref, source_context)
+        elif ref.ref_type == RefType.COMAR:
+            target = self._resolve_comar(ref.normalized_citation)
+        elif ref.ref_type == RefType.COMAR_SHORT_FORM:
+            target = self._resolve_comar_short_form(ref, source_context)
         elif ref.ref_type == RefType.SAME_SECTION:
             # Same-section refs are relative, can't resolve to different doc
             # Mark as "resolved" but with no target_document_id
@@ -185,6 +226,7 @@ class ReferenceResolver:
             ref.target_document_id = target.document_id
             ref.target_title = target.title
             ref.target_citation = target.citation
+            ref.target_jurisdiction = target.jurisdiction
             return True
 
         return False
@@ -292,6 +334,43 @@ class ReferenceResolver:
 
         # Try to resolve using existing NYCRR cache
         return self._resolve_nycrr(full_citation)
+
+    def _resolve_comar(self, citation: str) -> Optional[ResolvedTarget]:
+        """
+        Resolve COMAR citation with fallbacks.
+
+        Fallback order:
+        1. Exact match: "COMAR 09.12.51.04" or "COMAR 09.12.51"
+        2. Chapter level: "COMAR 09.12.51.04" -> "COMAR 09.12.51"
+           (regulation outside the scraped scope, or repealed)
+        """
+        if citation in self.comar_cache:
+            return self.comar_cache[citation]
+
+        match = re.match(r'(COMAR \d{2}\.\d{2}\.\d{2})\.', citation)
+        if match and match.group(1) in self.comar_cache:
+            return self.comar_cache[match.group(1)]
+
+        return None
+
+    def _resolve_comar_short_form(
+        self,
+        ref: ExtractedReference,
+        source_context: Optional[SourceDocContext]
+    ) -> Optional[ResolvedTarget]:
+        """
+        Resolve "Regulation .04 of this chapter" using the source document's chapter.
+
+        In source doc COMAR 05.04.01.02 (comar_chapter=05.04.01), ".04" -> "COMAR 05.04.01.04".
+        """
+        if not source_context or not source_context.comar_chapter:
+            return None
+
+        regulation = ref.components.get('regulation')
+        if not regulation:
+            return None
+
+        return self.comar_cache.get(f"COMAR {source_context.comar_chapter}.{regulation}")
 
     def resolve_all(self, result: DocumentExtractionResult) -> DocumentExtractionResult:
         """

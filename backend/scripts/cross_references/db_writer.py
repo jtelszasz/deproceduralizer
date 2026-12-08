@@ -112,6 +112,8 @@ def write_to_database(
                     ref.is_resolved,
                     _get_resolution_notes(ref) if not ref.is_resolved else None,
                     jurisdiction.upper(),
+                    jurisdiction.upper(),
+                    ref.target_jurisdiction,
                 ))
 
         # Use executemany for batch insert (psycopg 3 handles this efficiently)
@@ -122,8 +124,9 @@ def write_to_database(
                 INSERT INTO cross_references
                 (source_document_id, ref_type, raw_text, normalized_citation,
                  start_offset, end_offset, context_before, context_after,
-                 components, target_document_id, is_resolved, resolution_notes, jurisdiction)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                 components, target_document_id, is_resolved, resolution_notes, jurisdiction,
+                 source_jurisdiction, target_jurisdiction)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 """,
                 all_refs
             )
@@ -180,12 +183,15 @@ def _get_resolution_notes(ref: Any) -> str:
         # Same-section refs are "resolved" to themselves (no target_document_id needed)
         return None
 
-    if ref_type in ('nycrr', 'njac'):
+    if ref_type in ('nycrr', 'njac', 'comar'):
         return f"Target section not found in database: {ref.normalized_citation}"
 
     if ref_type == 'ny_short_form':
         scope = ref.components.get('scope', 'unknown')
         return f"Short-form reference could not be resolved (scope: {scope})"
+
+    if ref_type == 'comar_short_form':
+        return f"Regulation {ref.normalized_citation} not found in the source chapter"
 
     return "Unknown reference type or resolution failure"
 
